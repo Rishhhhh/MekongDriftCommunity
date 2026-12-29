@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MekongDrift • Paint studio</title>
+<title>MekongDrift • Boatyard</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#041d21;color:#fff6df;font:500 16px system-ui}
 main{width:min(960px,92%);margin:4vh auto}header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -11,14 +11,21 @@ section label{flex:1;display:grid;gap:7px;color:#bed7d2;font-size:14px}input[typ
 button,.load{background:#12383b;color:inherit;font:700 15px system-ui;padding:14px 18px;border:0;border-radius:10px;cursor:pointer}
 #save{background:#ffbf47;color:#062729}footer{margin-top:22px;flex-wrap:wrap}p{font-size:14px;color:#afd1cb}button:hover{filter:brightness(1.15)}
 @media(max-width:500px){footer{gap:7px}button{padding:13px 10px;font-size:14px}header{font-size:10px}}
-form{display:grid;gap:16px;margin:24px 0}form[hidden]{display:none}form input{font:inherit;padding:12px;border-radius:9px}input[type=checkbox]{width:20px;height:20px}button{cursor:pointer}</style>
+form{display:grid;gap:16px;margin:24px 0}form[hidden]{display:none}form input{font:inherit;padding:12px;border-radius:9px}input[type=checkbox]{width:20px;height:20px}button{cursor:pointer}fieldset{border:none;padding:0;margin:12px 0 18px;display:flex;gap:10px;flex-wrap:wrap}
+fieldset label{display:grid;gap:7px;color:#bed7d2;font-size:14px;flex:1}
+select{border:1px solid #41676a;background:#12383b;color:inherit;font:600 16px system-ui;border-radius:9px;padding:10px}
+fieldset input{width:100%;min-width:94px}
+</style>
 <main><header><a href="/" style="color:inherit">← MEKONGDRIFT</a><span>SWIFT　/　LOCAL</span></header>
-<h1>Paint studio</h1>
-<canvas aria-label="Swift long-tail boat preview"></canvas>
+<h1>Boatyard</h1>
+<canvas aria-label="Custom long-tail boat preview"></canvas>
 <input type="range" min="-180" max="180" value="62" id="turn" aria-label="Rotate boat">
+<fieldset><label>Shape<select id="profile"><option value="swift">Swift</option><option value="dart">Dart</option><option value="barge">Barge</option></select></label>
+<label>Rails<select id="trim"><option value="0">Stripe</option><option value="1">Gold</option><option value="2">Ink</option></select></label>
+<label>Bow lift<input id="bow" type="range" min="-10" max="10" value="0"></label></fieldset>
 <section><label>Hull<input type="color" id="primary" value="#10ae9d"></label>
 <label>Shadow<input type="color" id="shade" value="#07404c"></label>
 <label>Stripe<input type="color" id="accent" value="#ffc85a"></label></section>
-<footer><button id="reset">Reset</button><button id="open">Open paint</button><input type="file" accept=".json" hidden><button id="save">Save paint ↓</button></footer>
+<footer><button id="reset">Reset</button><button id="open">Open boat</button><input type="file" accept=".json" hidden><button id="save">Save boat ↓</button></footer>
 <p role="status">Drag the slider to turn the boat. Your design stays on this device.</p>
 <footer><button id="tryPaint">Try solo →</button><button id="send">Submit for review</button></footer><form hidden><input name="title" maxlength="64" required><input name="artist" maxlength="32" required><label><input type="checkbox" required> <span id="rights"></span></label><button id="submit">Submit</button><output role="status"></output><a href="/#inbox" style="color:#ffca56">Bài đã gửi · My submissions →</a></form></main><script type="module" src="./preview.mjs"></script></html>

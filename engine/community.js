@@ -3,7 +3,9 @@ import {readPaint, colours} from '../studio/paint.mjs';
 export function trialPaint() {
   if (location.hash !== '#paint') return;
   try {
-    return colours(readPaint(sessionStorage.getItem('trial')));
+    const design = readPaint(sessionStorage.getItem('trial'));
+    const palette = colours(design);
+    return design.version === 1 ? palette : {...design, palette};
   } catch { return undefined; }
 }
 

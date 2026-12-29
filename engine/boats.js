@@ -236,7 +236,7 @@ function batch(){
 
 // Each station describes the cross-section of the boat. The rail sweeps up
 // into a long pointed bow and the chine pinches in underneath the deck.
-function shell(b,style,paint,trim=0) {
+function shell(b,style,paint,trim=0,bowLift=0) {
   const [primary,shade,accent]=paint;
   const market=style==='trade', cargo=style==='barge'||market, dart=style==='dart';
   const beam=market?1.11:dart?.69:cargo?.83:.76;
@@ -246,7 +246,7 @@ function shell(b,style,paint,trim=0) {
     return {
       z:(t*2.78-.12)*length,
       x:beam*(1-.94*bow**(cargo?3.4:dart?1.56:2.1)-(market?.73:cargo?.09:.16)*stern**3),
-      y:height+(dart?.32:.46)*bow**3+(market?.39:.095)*stern**3
+      y:height+((dart?.32:.46)+bowLift*.012)*bow**3+(market?.39:.095)*stern**3
     };
   };
   const stations=[-1,-.95,-.85,-.72,-.56,-.35,-.13,.13,.36,.59,.8,.92,1];
@@ -605,17 +605,21 @@ function motor(b,engine,paint){
 }
 
 export function createBoat(spec = {}, localPaint) {
+  if (localPaint?.version === 2) {
+    const {profile, trim, bow, palette} = localPaint;
+    return assembleBoat({...spec, hull:profile, trim, bow}, palette);
+  }
   return assembleBoat(spec, localPaint || paints[spec.livery] || paints[0]);
 }
 
-// The studio supplies only three colours. Race setup stays on the stock boat.
+// Legacy three-colour previews use the stock Swift.
 export function previewPaint(primary, shade, accent) {
   return assembleBoat({}, [primary, shade, accent]);
 }
 
-function assembleBoat({hull='swift',engine=0,driver=0,helmet=0,trim=0}, paint) {
+function assembleBoat({hull='swift',engine=0,driver=0,helmet=0,trim=0,bow=0}, paint) {
   const root=new T.Group(),b=batch();
-  shell(b,hull,paint,trim);
+  shell(b,hull,paint,trim,bow);
   const y=pilot(b,hull,paint,driver,helmet);
   const tail=motor(b,engine,paint);
   const chassis=b.finish('racer'),u=chassis.material.userData.turn;
