@@ -1,0 +1,49 @@
+// Use one captured pointer per thumb. The latest contact wins, and lifting it
+// returns to the other thumb. Context menus remain available in text fields.
+export function helm(canvas,state,rotate,wake,onChange){
+ const left=document.querySelector('#left'),right=document.querySelector('#right');
+ const contacts=new Map(),keys=new Map();
+ let last=0,shown=0;
+ const racing=()=>state()==='run'||state()==='count';
+ const side=key=>({ArrowLeft:-1,ArrowRight:1,KeyA:-1,KeyD:1})[key];
+ function input(){
+   let best=-1,out=0;
+   for(const {stamp,dir} of contacts.values())if(stamp>best){best=stamp;out=dir}
+   for(const [k,stamp] of keys)if(stamp>best){best=stamp;out=side(k)}
+   return out;
+ }
+ function draw(){
+   const d=input();if(d!==shown){shown=d;onChange(d)}left.classList.toggle('on',d<0);right.classList.toggle('on',d>0);
+ }
+ function clear(){keys.clear();contacts.clear();draw()}
+ const block=e=>{if(racing()&&!e.target.closest('input,textarea,aside'))e.preventDefault()};
+ for(const type of ['contextmenu','selectstart','dragstart'])document.addEventListener(type,block,{capture:true});
+ for(const el of [canvas,left,right]){
+   el.addEventListener('pointerdown',e=>{
+     if(e.button!==0||(!racing()&&state()!=='shop'))return;
+     if(e.cancelable)e.preventDefault();
+     wake();
+     const dir=el===left?-1:el===right?1:e.clientX<canvas.clientWidth/2?-1:1;
+     contacts.set(e.pointerId,{stamp:++last,dir,x:e.clientX});
+     try{el.setPointerCapture(e.pointerId)}catch{}
+     draw();
+   });
+   el.addEventListener('pointermove',e=>{
+     const c=contacts.get(e.pointerId);if(!c)return;
+     if(state()==='shop'){rotate((e.clientX-c.x)*.013);c.x=e.clientX;return}
+     const dx=e.clientX-canvas.clientWidth/2;
+     if(Math.abs(dx)>12&&Math.sign(dx)!==c.dir){c.dir=-c.dir;c.stamp=++last;draw()}
+   });
+   el.addEventListener('lostpointercapture',e=>{contacts.delete(e.pointerId);draw()});
+   for(const type of ['touchstart','touchmove'])el.addEventListener(type,block,{passive:false});
+ }
+ for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{contacts.delete(e.pointerId);draw()},{capture:true});
+ window.addEventListener('blur',clear);
+ window.addEventListener('keydown',e=>{
+    if(racing()&&side(e.code)&&e.target.tagName!=='INPUT'){
+      e.preventDefault();if(!e.repeat){keys.set(e.code,++last);draw()}
+    }
+ });
+ window.addEventListener('keyup',e=>{keys.delete(e.code);draw()});
+ return {input,clear};
+}

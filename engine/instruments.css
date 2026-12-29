@@ -1,0 +1,43 @@
+/* Keep both thumbs free. Only the steering buttons catch input. */
+#racing #cluster{--arc:var(--gold);--dial:148px;display:flex;flex-direction:column;align-items:center;isolation:isolate;min-width:0;flex:0 1 var(--dial);position:relative;pointer-events:none;color:var(--arc);text-shadow:none;border:1px solid #cbf6ea59;background:linear-gradient(#02222bed,#072930cf);border-radius:76px 76px 24px 24px;padding-bottom:5px;box-shadow:0 3px 18px #011a253d}
+#racing #cluster.overdrive{--arc:#69ffd4;border-color:#70ffcbcb;box-shadow:0 0 16px #6bffdc61}
+#revDial{position:relative;width:100%;min-width:0;aspect-ratio:164/92}
+#revDial svg{display:block;width:100%;height:auto;overflow:visible}
+#revDial .revReadout{position:absolute;top:43%;left:0;width:100%;display:grid;justify-items:center}
+#revDial #speed{font-size:calc(var(--dial)*.214);color:#fff8e8;font-weight:900;line-height:1;letter-spacing:-.045em}
+#revDial i{color:#d2e8e6;font:700 9px/1 system-ui;letter-spacing:.09em;text-transform:uppercase}
+#boatVitals{align-self:center;min-width:0;display:flex;align-items:center;flex-direction:column;gap:4px}
+#boatVitals #condition,#boatVitals #condition.hot{font-size:10px;line-height:1.15;letter-spacing:.03em;padding:0;margin:0;white-space:nowrap;background:none;text-shadow:none}
+#boatVitals #condition.hot{color:#8fffc9}
+#boatVitals #driftGauge{margin:0;height:3px;width:80px}
+#boatVitals #hull{padding:1px 6px;margin:0;gap:6px;background:none}
+#boatVitals #hull div{width:44px}
+#boatVitals #health{font-size:9px;letter-spacing:.02em;white-space:nowrap}
+#chart{position:absolute;right:var(--pad);top:max(23vh,158px);width:clamp(102px,10vw,134px);border-radius:18px;border:1px solid #d9f8ed70;overflow:hidden;box-shadow:0 5px 14px #071d2447;background:#06292de0;pointer-events:none;text-shadow:none}
+#chart #chartWater{width:100%;height:auto;position:static;inset:auto;display:block;z-index:auto;pointer-events:none}
+#loot{display:flex;justify-content:center;align-items:center;gap:5px;background:#06272ede;padding:3px 0 4px;border-top:1px solid #c6ebdb42;color:#ffdf91;font-size:14px;line-height:1.1}
+#loot svg{width:16px;height:16px}
+body[data-mode=run] #message{bottom:max(23vh,calc(146px + max(4vh,env(safe-area-inset-bottom),18px)))}
+@media(max-width:750px){
+ #racing #cluster{--dial:136px}
+ #chart{right:max(11px,env(safe-area-inset-right));width:clamp(74px,22vw,96px);top:max(193px,29vh,calc(env(safe-area-inset-top) + 155px));border-radius:14px}
+ #loot{font-size:12px}
+ #loot svg{width:14px;height:14px}
+}
+@media(max-width:370px){
+ #racing #cluster{--dial:123px}
+ #boatVitals #hull div{width:37px}
+ #boatVitals #condition,#boatVitals #condition.hot{font-size:9px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #racing #cluster{--dial:108px;flex:0 0 223px;flex-direction:row;justify-content:space-between;border-radius:45px 16px 16px 18px;padding:0 10px 0 0}
+ #revDial{width:var(--dial)}
+ #revDial .revReadout{top:41%}
+ #revDial i{font-size:8px}
+ #boatVitals{gap:5px}
+ #boatVitals #condition,#boatVitals #condition.hot{font-size:9px}
+ #chart{top:104px;right:var(--pad);width:clamp(68px,20vh,91px);border-radius:12px}
+ #loot{font-size:11px;padding:2px 0}
+ #loot svg{width:13px;height:13px}
+ body[data-mode=run] #message{bottom:max(27vh,calc(79px + max(11px,env(safe-area-inset-bottom))))}
+}

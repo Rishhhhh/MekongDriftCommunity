@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MekongDrift • Bến sông</title><link rel="stylesheet" href="/hub/style.css"></head>
+<body><header><nav>
+<a class="mark" href="/"><svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true"><path fill="#ffbd41" d="M4 20a17 17 0 0134 0"/><path d="M1 25q5-3 10 0t10 0t10 0t10 0M6 31q5-3 10 0t10 0t10 0" fill="none" stroke="currentColor" stroke-width="3"/></svg>MekongDrift</a>
+<a href="#river" data-en="Rivers">Tuyến sông</a><a href="#studio" data-en="Creators">Góc sáng tạo</a><a href="#help" data-en="Support">Hỗ trợ</a><button id="lang">EN</button></nav></header>
+<main>
+<div class="hero"><div><small data-en="CẦN THƠ　 /　 COMMUNITY EDITION">CẦN THƠ　 /　 BẢN CỘNG ĐỒNG</small>
+<h1><span data-en="Race the">Đua trên</span><br><em data-en="Mekong">sông Việt</em></h1>
+<p data-en="Take the helm of a long-tail boat. Slide through the flags, straighten up, then see who can beat your line.">Cầm lái vỏ lãi, lướt ngang qua cổng cờ rồi trả lái thật gọn. Rủ bạn cùng đua, xem ai ôm cua ngọt hơn.</p>
+<div class="actions"><a class="ghost" href="/world" data-en="River Passport">Hộ chiếu sông nước</a><a class="gold" href="/mekongdrift" data-en="Play now　→">Vào đua　→</a><a class="ghost" href="/mekongdrift#lesson" data-en="Drift school">Tập drift</a></div>
+</div></div>
+<section class="strip"><a href="/mekongdrift#race"><small>01　/　2–4</small><strong data-en="Find a race　↗">Tìm trận　↗</strong></a>
+<a href="/mekongdrift#watch"><small data-en="02　/　SPECTATE">02　/　KHÁN GIẢ</small><strong data-en="Watch live　↗">Xem trực tiếp　↗</strong></a>
+<button id="replay"><small data-en="03　/　REPLAY">03　/　XEM LẠI</small><strong data-en="Race film　▷">Phim đua　▷</strong></button></section>
+<p class="note" data-en="Local preview · Open two tabs and find a race, then watch in a third.">Bản thử trên máy · Mở hai thẻ để tìm trận, rồi xem trực tiếp ở thẻ thứ ba.</p>
+<section id="river"><small data-en="01　/　RIVER ATLAS">01　/　BẢN ĐỒ SÔNG</small>
+<h2 data-en="Where will you cast off?">Hôm nay đi sông nào?</h2>
+<div class="atlas"><div><label for="choice" data-en="24 sections · 4 countries">24 tuyến · 4 quốc gia</label>
+<select id="choice"></select><div id="stops"></div><a class="gold" id="sail" data-en="Choose a start　→">Chọn bến　→</a></div>
+<div class="map"><svg id="line" viewBox="0 0 460 226" aria-hidden="true"></svg><b id="ends"></b></div></div>
+<p class="note" data-en="Shortened routes and imagined scenery. Never use for navigation.">Tuyến được rút ngắn, cảnh ven bờ hư cấu. Không dùng để dẫn đường.</p></section>
+<details id="builder"><summary data-en="＋ Draw your own river">＋ Tự vẽ dòng sông</summary>
+<p data-en="Tap at least three piers in order. Each point is a stop. This trial has its own temporary progress.">Chạm lần lượt ít nhất ba điểm để đặt bến. Mỗi điểm là một bến. Tiến độ thử nghiệm chỉ lưu tạm.</p>
+<div class="atlas"><div><select id="region" aria-label="Terrain"><option value="delta" data-en="Delta">Đồng bằng</option><option value="karst" data-en="Limestone hills">Núi đá vôi</option><option value="highlands" data-en="Highlands">Cao nguyên</option><option value="city" data-en="City">Thành phố</option></select>
+<div class="actions"><button class="ghost" id="undo" data-en="Undo">Hoàn tác</button><button class="gold" id="try" disabled data-en="Ride it →">Chạy thử →</button></div>
+<p id="count" role="status"></p>
+<div class="actions"><button id="download" class="ghost" disabled data-en="Save route">Lưu tuyến</button><button id="upload" class="ghost" data-en="Open route">Mở tuyến</button><input id="routefile" hidden type="file" accept=".json"></div></div>
+<svg class="map" id="draw" viewBox="0 0 300 300" tabindex="0" aria-label="Draw river"><polyline stroke="#80edd7" fill="none" stroke-width="3"/><g/></svg></div></details>
+<section id="studio"><small data-en="02　/　PILOT COLLECTION">02　/　BỘ SƯU TẬP</small>
+<h2 data-en="Paint the fleet">Khoác áo mới cho thuyền</h2>
+<p data-en="Try a colour set on the Swift, take it out solo or submit your own for local review. All designs here are free.">Thử màu trên thuyền Swift, chạy thử một mình hoặc gửi mẫu của bạn để duyệt trên máy. Mọi mẫu ở đây đều miễn phí.</p>
+<div id="gallery"></div><a class="gold" href="/studio/" data-en="Open paint studio　→">Vào xưởng sơn　→</a></section>
+<section id="help"><small data-en="03　/　COMMUNITY DESK">03　/　GÓP SỨC</small>
+<h2 data-en="Know this stretch of river?">Bạn rành khúc sông này?</h2>
+<div class="atlas"><div><h3 data-en="One bend, two directions">Một khúc cua, hai hướng đi</h3>
+<p data-en="Our first challenge is the Hậu between Thốt Nốt and Thới Lợi. Describe a ferry landing, the bank it sits on and how it looks on the return leg.">Thử thách đầu tiên là đoạn sông Hậu từ Thốt Nốt đến Thới Lợi. Hãy kể về một bến đò, bờ bên nào và cảnh nhìn thấy khi quay về.</p>
+<details><summary data-en="My race won’t start">Sao chưa vào trận?</summary><p data-en="Local matchmaking needs two tabs on this computer. Choose the same course in both, then Online and Find race.">Mở hai thẻ trên máy này. Chọn cùng đường đua, vào Online rồi chọn Tìm trận ở cả hai thẻ.</p></details>
+<details><summary data-en="I want to build a route">Tôi muốn làm một tuyến</summary><p data-en="Start in engine/vietnam.js. Check the place names and both directions. Include your own references and a phone capture.">Bắt đầu ở engine/vietnam.js. Kiểm tra địa danh và cả hai chiều. Ghi nguồn và gửi ảnh chụp màn hình điện thoại khi góp mã.</p></details></div>
+<form id="report"><select name="type" aria-label="Topic"><option value="river" data-en="River correction">Góp ý tuyến sông</option><option value="support" data-en="Game support">Hỗ trợ trò chơi</option></select>
+<label><span data-en="Place or issue">Địa điểm hoặc vấn đề</span><input name="title" maxlength="64" required></label>
+<label><span data-en="Details · Leave out personal information">Chi tiết · Không nhập thông tin cá nhân</span><textarea rows="3" name="details" maxlength="600" required></textarea></label>
+<button class="gold" data-en="Save for local review">Lưu để duyệt trên máy</button><output role="status"></output></form></div><h3 style="margin-top:36px" data-en="My submissions">Bài đã gửi</h3>
+<button id="refresh" class="ghost" data-en="Refresh replies">Xem phản hồi</button>
+<div id="inbox"></div></section>
+<footer>MekongDrift　/　<a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</main>
+<dialog><button id="close" data-en="Close ×">Đóng ×</button><video controls playsinline preload="none" src="/media/example.mp4"></video></dialog>
+<script type="module" src="/hub/hub.mjs"></script></body></html>

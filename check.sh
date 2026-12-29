@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+for test in tests/community.mjs tests/crew-route.mjs tests/drops.mjs tests/exchange.mjs tests/regatta.mjs tests/river-life.mjs studio/check.mjs engine/test-wake.mjs; do
+  echo "$test"
+  node "$test"
+done

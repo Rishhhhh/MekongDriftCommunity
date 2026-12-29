@@ -1,0 +1,48 @@
+// Keep short pier controls readable on small screens.
+const text={
+ cabin:['Go inside','Vào nhà','ចូលផ្ទះ','ເຂົ້າເຮືອນ','เข้าบ้าน'],
+ deck:['Deck','Boong','ជាន់ទូក','ດາດຟ້າ','ดาดฟ้า'],
+ market:['Market','Chợ','ផ្សារ','ຕະຫຼາດ','ตลาด'],
+ buy:['Buy','Mua','ទិញ','ຊື້','ซื้อ'],
+ sell:['Sell all','Bán hết','លក់ទាំងអស់','ຂາຍທັງໝົດ','ขายทั้งหมด'],
+ hint:['Distant ports pay more','Bến xa trả giá cao hơn','កំពង់ឆ្ងាយឱ្យថ្លៃជាង','ທ່າໄກໃຫ້ລາຄາດີກວ່າ','ท่าไกลให้ราคาสูงกว่า'],
+ view:['Look around','Nhìn quanh','មើលជុំវិញ','ເບິ່ງຮອບໆ','มองรอบ ๆ'],
+ empty:['Empty hold','Kho trống','ឃ្លាំងទទេ','ຫ້ອງເກັບຂອງຫວ່າງ','ระวางว่าง'],
+ full:['Hold full','Kho đầy','ឃ្លាំងពេញ','ເຕັມແລ້ວ','ระวางเต็ม'],
+ earn:['Trade or sell fish first','Đổi hàng hoặc bán cá trước','ប្ដូរទំនិញ ឬលក់ត្រីសិន','ແລກສິນຄ້າ ຫຼື ຂາຍປາກ່ອນ','แลกของหรือขายปลาก่อน'],
+ home:['Houseboat','Nhà nổi','ផ្ទះទឹក','ເຮືອນແພ','บ้านแพ'],
+ pier:['Pier','Bến','កំពង់','ທ່າເຮືອ','ท่าเรือ'],
+ crew:['Crew','Đồng đội','ក្រុម','ທີມ','ทีม'],
+ fish:['Fishing','Câu cá','ស្ទូចត្រី','ຕຶກປາ','ตกปลา'],
+ cup:['Fishing cup','Giải câu cá','ប្រកួតស្ទូចត្រី','ແຂ່ງຕຶກປາ','แข่งตกปลา'],
+ round:['3 casts · Reach 1,700 g','3 lượt · Đạt 1.700 g','៣ ដង · ឲ្យបាន ១៧០០ ក្រាម','3 ຄັ້ງ · 1,700 ກຣາມ','3 ครั้ง · ให้ได้ 1,700 กรัม'],
+ best:['Best','Kỷ lục','ល្អបំផុត','ດີສຸດ','ดีที่สุด'],
+ rare:['Golden catch','Cá vàng hiếm','ត្រីមាសកម្រ','ປາຄຳຫາຍາກ','ปลาทองหายาก'],
+ album:['Collection','Bộ sưu tập','បណ្ដុំត្រី','ຄັງປາ','สมุดสะสม'],
+ catch:['Cast','Thả câu','ចាប់ផ្តើម','ໂຍນເບັດ','เหวี่ยงเบ็ด'],
+ cook:['Eat · +25 hull','Ăn · +25 thân','អាហារ · +25','ອາຫານ · +25','กิน · +25'],
+ pack:['Pack fuel','Trữ xăng','ត្រៀមប្រេង','ເກັບນ້ຳມັນ','เก็บน้ำมัน'],
+ packed:['Reserve packed · Auto-refill','Đã trữ xăng · Tự đổ','ប្រេងបម្រុង · បំពេញស្វ័យប្រវត្តិ','ນ້ຳມັນສຳຮອງ · ເຕີມອັດຕະໂນມັດ','สำรองน้ำมัน · เติมอัตโนมัติ'],
+ meal:['Meal ready · Boost on departure','Bữa ăn · Tăng tốc khi đi','អាហាររួចហើយ · បង្កើនល្បឿន','ອາຫານພ້ອມ · ເລັ່ງໄວ','อาหารพร้อม · เร่งตอนออกเรือ'],
+ kitchen:['Floating kitchen','Bếp nổi','ផ្ទះបាយទឹក','ຄົວແພ','ครัวลอยน้ำ'],
+ village:['Build a village','Tạo làng','បង្កើតភូមិ','ສ້າງບ້ານ','สร้างหมู่บ้าน'],
+ orchard:['Orchard','Vườn cây','ចម្ការ','ສວນໝາກໄມ້','สวนผลไม้'],
+ lantern:['Lantern pier','Bến đèn','ផែគោម','ທ່າໂຄມໄຟ','ท่าโคมไฟ'],
+ club:['River club','Hội đua','ក្លឹបទូក','ສະໂມສອນ','สโมสรเรือ'],
+ copy:['Copy challenge','Sao chép thử thách','ចម្លងបេសកកម្ម','ສຳເນົາຄຳທ້າ','คัดลอกคำท้า'],
+ copied:['Link copied','Đã sao chép','បានចម្លង','ສຳເນົາແລ້ວ','คัดลอกแล้ว'],
+ rescue:['Rescue','Cứu hộ','សង្គ្រោះ','ກູ້ໄພ','ช่วยเหลือ'],
+ pickup:['Reach the orange ring','Đến vòng cam','ទៅរង្វង់ពណ៌ទឹកក្រូច','ໄປຫາວົງສີສົ້ມ','ไปที่วงสีส้ม'],
+ missed:['Rescue missed','Lỡ cứu hộ','សង្គ្រោះមិនបាន','ກູ້ໄພບໍ່ທັນ','ช่วยไม่ทัน'],
+ aboard:['Aboard','Đã lên thuyền','ឡើងទូកហើយ','ຂຶ້ນເຮືອແລ້ວ','ขึ้นเรือแล้ว'],
+ freight:['Cargo','Chở hàng','ដឹកទំនិញ','ຂົນສິນຄ້າ','ส่งของ'],
+ lights:['Festival','Lễ hội','ពិធីបុណ្យ','ງານບຸນ','เทศกาล'],
+ channel:['Centre open','Đi giữa dòng','ផ្លូវកណ្ដាលបើក','ທາງກາງເປີດ','ทางกลางเปิด'],
+ flood:['High water','Nước lên','ទឹកឡើង','ນ້ຳຂຶ້ນ','น้ำขึ้น'],
+ moor:['Anchor at a pier','Neo thuyền tại bến','ចតនៅកំពង់','ຈອດທີ່ທ່າ','จอดที่ท่า'],
+ roof:['Roof','Mái','ដំបូល','ຫຼັງຄາ','หลังคา']
+};
+export function lifeText(key){
+ const i=['en','vi','km','lo','th'].indexOf(globalThis.document?.documentElement?.lang);
+ return text[key]?.[Math.max(0,i)]||key;
+}
