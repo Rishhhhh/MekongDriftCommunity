@@ -1,0 +1,15 @@
+# MekongDrift changes
+
+## Unreleased
+
+- Added a contributor release checklist and automated candidate preparation. Production remains a separate SFE decision.
+
+## 0.1.0-alpha.1 · 2026-12-30 · Community prerelease
+
+- [Choose a river](https://github.com/starkfiber/MekongDriftCommunity/blob/v0.1.0-alpha.1/RIVERS.md) and coordinate work from two named landmarks.
+- Shape a boat, save a design and test it solo in the local boatyard.
+- [Download the alpha](https://github.com/starkfiber/MekongDriftCommunity/releases/tag/v0.1.0-alpha.1) · 727cba1
+
+## Opening snapshot · 2026-12-30
+
+- Published the community engine, multiplayer sandbox, editor, local gallery and test routes under MPL 2.0 at 4ab66b7.
