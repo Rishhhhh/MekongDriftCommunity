@@ -48,9 +48,11 @@ uniform float morning,facing,storm;
 vec3 moonlight=normalize(vec3(.078,.225,-1.));
 uniform float night,rich;
 `;
-export function river(renderer,scene,cam){
+export function river(renderer,scene,cam,touch=false){
  const skyMap=daylight(),normal=ripples(),mirror=new T.WebGLRenderTarget(512,300),mirrorCam=new T.PerspectiveCamera();
  const surface=new T.WebGLRenderTarget(1,1),postScene=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,2);
+ // A second multisample resolve for the offscreen colour pass is costly
+ // on tile GPUs. Keep multisampling for desktop and cinematic captures.
  surface.samples=2;
  const u={},trail=wakeTrail();
  for(const [key,value] of Object.entries({
@@ -117,7 +119,8 @@ export function river(renderer,scene,cam){
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
  }`}));
- sky.frustumCulled=false;scene.add(sky);
+ // Shade only visible sky pixels after opaque terrain and water.
+ sky.renderOrder=100;sky.frustumCulled=false;scene.add(sky);
  const mat=new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,
  vertexShader:`attribute float gradeZ;uniform float bed;varying float chute,waveRise;uniform float wakeHead,wakeX[25];varying float wakeOffset;
  uniform mat4 proj;uniform float clock,rain,speed;uniform vec3 hull;
@@ -164,27 +167,34 @@ export function river(renderer,scene,cam){
  current.y+=riverFlow*(t*1.53-.42*ed*ed*sin(.72*t));
  vec4 A=texture2D(bump,current*vec2(.058,.084)+vec2(.007,.036)*t);
  vec4 B=texture2D(bump,current*vec2(.15,.22)-vec2(.026,.043)*t);
- float n=noise>.5?grain(current*.62+t*.28)+.42*grain(current*1.57-t*.31):.63;
+ // The moving normal texture already carries two decorrelated grain
+ // channels. Reuse those samples on touch instead of eight extra hashes.
+ float n=noise>.5?(${touch?'rich<.5?.65*A.b+.64*B.a:':''}grain(current*.62+t*.28)+.42*grain(current*1.57-t*.31)):.63;
  vec2 bend=((A.rg-.5)*.235+(B.rg-.5)*.115)*normals*(1.+rain*.61)+vec2(.037,-.046)*(n-.63);
  vec2 q=p-hull.xy;
  q=mat2(cos(hull.z),sin(hull.z),-sin(hull.z),cos(hull.z))*q;
  float oc=dot(q*vec2(.87,.32),q*vec2(.87,.32));
  // Side wash, propeller plume and outside wake curvature under drift.
  float wake;
+ float line=0.,curl=0.,prop=0.,train=0.,arc=0.;
+ wake=0.;
+ // Only fragments near the stern can receive prop wash.
+ if(q.y>-3.||p.y-hull.y>1.6){
  float downstream=max(0.,q.y);
  // Blend from the swinging stern to the actual curved track.
  float past=smoothstep(1.6,5.5,p.y-hull.y);
- float arc=mix(q.x+slide*downstream*.24,wakeOffset,past);
+ arc=mix(q.x+slide*downstream*.24,wakeOffset,past);
  float run=mix(q.y,p.y-hull.y,past);
  wake=smoothstep(-2.55,.32,run)*(1.-smoothstep(4.,22.,run))*speed;
  float side=abs(arc)-.72-(.19+.088*speed)*run;
  float face=side+.25*(A.b+n-1.02);
- float line=exp(-abs(face)*3.);
- float curl=exp(-abs(face-.43)*2.3)*sin(10.3*face-t*3.2);
- float prop=exp(-abs(arc+.16*(n-.63))*(1.8-.055*clamp(run,0.,18.)))*smoothstep(2.2,4.9,run);
- float train=max(0.,sin(face*6.4+.44*run+n))*exp(-abs(face+1.03)*2.7);
+ line=exp(-abs(face)*3.);
+ curl=exp(-abs(face-.43)*2.3)*sin(10.3*face-t*3.2);
+ prop=exp(-abs(arc+.16*(n-.63))*(1.8-.055*clamp(run,0.,18.)))*smoothstep(2.2,4.9,run);
+ train=max(0.,sin(face*6.4+.44*run+n))*exp(-abs(face+1.03)*2.7);
  bend+=vec2(sign(arc),-.24)*wake*train*.054;
  bend+=wake*(.09*curl-.13*line)*vec2(sign(arc),-.3);
+ }
  // A loaded merchant displaces water along its beam. Its side wash
  // fans out behind the actual crossing direction, even when it backs up.
  float cargoFoam=0.,cargoShade=0.;
@@ -304,13 +314,13 @@ export function river(renderer,scene,cam){
  }`});
  u.reflectOn=u.reflect;
  // A fixed forward ribbon across all courses. Only update rows every 48 m.
- const cols=24,rows=224;
+ const cols=touch?18:24,rows=224;
  const mesh=new T.PlaneGeometry(1,1,cols,rows);
  const position=mesh.attributes.position;
  const gradeZ=new T.BufferAttribute(new Float32Array(position.count),1);
  mesh.setAttribute('gradeZ',gradeZ);
  position.setUsage(T.DynamicDrawUsage);
- const water=new T.Mesh(mesh,mat);water.frustumCulled=false;scene.add(water);
+ const water=new T.Mesh(mesh,mat);water.renderOrder=90;water.frustumCulled=false;scene.add(water);
  let course,windowStart,mirrorTime=-1,lastMirrorShot;
  function waterWindow(start){
    // Extend the ribbon under the upper bank so high-water wave crests
@@ -426,11 +436,12 @@ export function river(renderer,scene,cam){
    glass(p,dt,shot,sailing&&fx.wet);
    cam.updateMatrixWorld();renderer.getDrawingBufferSize(size);
    // Reuse the projected texture and its matching matrix between mirror passes.
+   const mobile=touch&&!fx.rich;
    if(fx.reflect&&(mirrorTime<0||dt===0||shot!==lastMirrorShot||
-      time-mirrorTime>=(fx.economy?1/23:!live?1/31:1/65))){
+      time-mirrorTime>=(mobile?(fx.economy?1/12:1/22):fx.economy?1/23:!live?1/31:1/65))){
      mirrorTime=time;lastMirrorShot=shot;
      // Bound the reflected pixel budget on tall phones too.
-     const w=Math.max(1,Math.min(fx.rich?704:544,Math.round(size.x*.52),Math.floor(Math.sqrt((fx.rich?320000:152000)*cam.aspect))));
+     const w=Math.max(1,Math.min(fx.rich?704:544,Math.round(size.x*(mobile?.40:.52)),Math.floor(Math.sqrt((fx.rich?320000:152000)*cam.aspect))));
      mirror.setSize(w,Math.max(1,Math.round(w/cam.aspect)));
      mirrorCam.copy(cam);mirrorCam.layers.disable(1);mirrorCam.position.y*=-1;
      cam.getWorldDirection(dir);dir.y*=-1;mirrorCam.up.set(0,1,0).applyQuaternion(cam.quaternion);mirrorCam.up.y*=-1;
@@ -444,6 +455,8 @@ export function river(renderer,scene,cam){
      if(u.night.value)screenSun.value.set(.078,.225,-1.);else screenSun.value.copy(u.sunlight.value);
      screenSun.value.multiplyScalar(138).add(cam.position).project(cam);
      screenSun.value.x=.5+.5*screenSun.value.x;screenSun.value.y=.5+.5*screenSun.value.y;
+     const samples=mobile?0:2;
+     if(surface.samples!==samples){surface.dispose();surface.samples=samples}
      surface.setSize(size.x,size.y);
    }
    renderer.setRenderTarget(usePost?surface:null);renderer.render(scene,cam);

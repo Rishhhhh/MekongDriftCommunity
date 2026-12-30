@@ -1110,18 +1110,21 @@ export function createBanks(scene,course,traders=[]){
     uniforms.bankTime.value=time;
     uniforms.bankShade.value=fx.shadow===false?0:1;
     uniforms.bankAO.value=fx.ao===false?0:1;
+    // Beyond 2.25 fog lengths the original bank contributes under 1%.
+    const horizon=fx.economy&&scene.fog?.density?Math.min(150,2.25/scene.fog.density):150;
     for(const {group,start,lod,signs} of reaches){
-      group.visible=start+REACH>d-24&&start<d+150;
+      group.visible=start+REACH>d-24&&start<d+horizon;
       if(!group.visible)continue;
       for(const {face,stop} of signs)face.visible=stop.d-d<=55&&stop.d-d>=-6;
-      const detailed=start<d+(fx.rich?58:32);
+      const detailed=start<d+(fx.rich?58:fx.economy?21:32);
       // The far edge is already obscured by mist. Use silhouettes in the
       // mirror there and reserve reed tips for the direct camera only.
-      const distant=start>d+(fx.rich?105:73);
+      const distant=start>d+(fx.rich?105:fx.economy?58:73);
       for(const part of lod){
         part.mesh.count=detailed?part.full:part.coarse;
         part.mesh.visible=part.mesh.count>0;
         part.mesh.layers.set(part.near===tuft||part.near===halo||
+          (fx.economy&&(part.near===blades||start>d+55))||
           (distant&&part.near!==crown&&part.near!==landmark)?1:0);
         if(part.near===crown){
           part.mesh.geometry=distant?cards:crown;

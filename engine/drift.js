@@ -49,12 +49,13 @@ if (sandbox) {
 document.querySelector('#pitch').textContent=t('Race long-tail boats through floating markets or explore four countries.','Lách qua chợ nổi trên chiếc vỏ lãi của bạn. Rủ bạn bè đua hoặc tự khám phá 24 tuyến sông qua bốn quốc gia.');
 if(lang==='en')document.querySelector('meta[name=description]').content='Race long-tail boats with up to four players, drift through floating markets and explore 24 river sections in this free browser game.';
 
-const $=s=>document.querySelector(s),show=(s,b)=>$(s).hidden=!b,write=(s,v)=>{const el=$(s),text=translate(String(v),lang);if(!el)throw Error("missing "+s);if(el.textContent!==text)el.textContent=text};
+const $=s=>document.querySelector(s),show=(s,b)=>{const el=$(s);if(el.hidden!==!b)el.hidden=!b},write=(s,v)=>{const el=$(s),text=translate(String(v),lang);if(!el)throw Error("missing "+s);if(el.textContent!==text)el.textContent=text};
 const {sin,cos,abs,min,max,atan,PI}=Math;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const features='noise normals rough ao hdr shadow reflect sss particles shafts blur grade wet rich'.split(' ');
 const preset=i=>Object.fromEntries(features.map(k=>[k,i===2||(i===1?!['blur','shafts','rich'].includes(k):['normals','hdr','shadow','ao','rough','particles'].includes(k))]).map(([k,v])=>[k,v&&!(reduced&&['wet','blur'].includes(k))]));
-const standard=innerWidth<760||matchMedia('(pointer:coarse)').matches||reduced?1:2;
+const touchScreen=matchMedia('(pointer:coarse)').matches;
+const standard=innerWidth<760||touchScreen||reduced?1:2;
 let save={index:0,build:{hull:0,livery:0,engine:0,helmet:2},engine:0,credits:0,best:{}};
 if(!sandbox)try{const rec=JSON.parse(localStorage.getItem('mekong.drift.v2'));if(rec&&courses[rec.index]&&hulls[rec.build.hull]&&engines[rec.build.engine])save={...save,...rec}}catch{}
 if(![0,1,2].includes(save.quality))save.quality=save.fx?(!save.fx.reflect?0:save.fx.shafts?2:1):standard;
@@ -70,7 +71,7 @@ let netBuild=null;
 const build=()=>netBuild??guest?.build??save.build;
 function persist(){if(sandbox)return false;try{localStorage.setItem('mekong.drift.v2',JSON.stringify(save));return true}catch{return false}}
 function graphics(){
- try{return new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})}
+ try{return new T.WebGLRenderer({antialias:!touchScreen,alpha:false,powerPreference:'high-performance'})}
  catch(e){
    document.body.replaceChildren(Object.assign(document.createElement('p'),{id:'loading',textContent:'MekongDrift needs WebGL 2. Try a browser with hardware acceleration enabled.'}));
    throw e;
@@ -85,9 +86,11 @@ const sun=new T.DirectionalLight(0xffe2ab,2.38),ambient=new T.HemisphereLight(0x
 const fill=new T.DirectionalLight(0xfff6eb,1.12);fill.position.set(-5,7,4);
 sun.position.set(3.43,4,-8);scene.add(sun,fill,ambient);
 cam.layers.enable(1);
-const water=river(renderer,scene,cam);
+const water=river(renderer,scene,cam,touchScreen);
 const drawLoot=collectibles(scene),drawRocks=obstacles(scene),drawFalls=waterfalls(scene);
-let adapt=governor(),cap=1.65,dirty=true;
+// Avoid a large first frame followed by repeated render-target reallocations.
+const initialCap=()=>touchScreen&&save.quality===1?1.05:1.65;
+let adapt=governor(),cap=initialCap(),dirty=true;
 function resize(){
  dirty=true;
  const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
@@ -357,14 +360,17 @@ function apply(){
  write('#presetHint',[t('Fewer effects for slower phones.','Giảm hiệu ứng cho máy cấu hình thấp.'),t('Water reflections with gentler motion.','Mặt nước phản chiếu, chuyển động dịu hơn.'),t('Full lighting and spray. Uses more battery.','Ánh sáng và bọt nước tối đa. Tốn pin hơn.')][save.quality]);
  fx=preset(save.quality);persist();resize();
 }
-[...$('#presets').children].forEach((b,i)=>b.onclick=()=>{adapt=governor();cap=1.65;save.quality=i;apply()});
+[...$('#presets').children].forEach((b,i)=>b.onclick=()=>{adapt=governor();save.quality=i;cap=initialCap();apply()});
 const ride=suspension();
 const sound=motorSound(),camRig=rig(cam,reduced),effects=createEffects(scene);
-const steering=helm(canvas,()=>mode,dx=>orbit+=dx,sound.wake,()=>{if(phase==='online')net.kick()});
-const clearInputs=steering.clear;
+const steering=helm(canvas,()=>mode,dx=>orbit+=dx,sound.wake,dir=>{
+ power.turn(dir);
+ if(phase==='online')net.kick();
+});
+function clearInputs(){power.interrupt();steering.clear()}
 let lineOut=0,hauling=false,crewAtPier=false;
 const canDrive=()=>!lineOut&&!hauling&&!$('#pedals').hidden;
-const power=pedals(canDrive,()=>{if(phase==='online'&&canDrive())net.kick()},language);
+const power=pedals(canDrive,()=>{if(phase==='online'&&canDrive())net.kick()},language,steering.input);
 function drive(){return power.encode(steering.input())}
 $('#sound').onclick=()=>$('#sound').setAttribute('aria-pressed',sound.toggle());
 let shot=shots[save.camera]?save.camera:0,shotTimer;
@@ -534,7 +540,7 @@ function castOff(r,f,sign,prior=null,options={}){
    player.hp=prior.hp||100;player.points=prior.points||0;
    player.coins=course.banked=prior.coins||0;
  }
- sound.wake();atlas.mark(course,player);
+ sound.wake();atlas.mark(course,player);atlas.visit(course,player);
  prevMode='dock';setMode('run');hud();
 }
 $('#trade').onclick=()=>{
@@ -703,7 +709,6 @@ function hud(){
  }
  updateDials(p,course,fx,lang,room);
  if(course.tour){
-   atlas.visit(course,p);
    const next=course.stops[course.next]||course.stops.at(-1);
    write('#lap',(flags[course.river.country||'vn']||'')+' '+course.name);write('#distance',next.name);
    write('#multi',t('Places','Đã ghé'));write('#score',atlas.count(course.river)+' / '+course.stops.length);
@@ -716,9 +721,10 @@ function hud(){
    if(cruising(course)){
      const fuel=Math.ceil(course.fuel);
      $('#anchorBoat').classList.toggle('low',fuel<20);
-     $('#anchorBoat').disabled=!!lineOut;
+     if($('#anchorBoat').disabled!==!!lineOut)$('#anchorBoat').disabled=!!lineOut;
      write('#anchorText',lineOut?Math.round(100*lineOut)+'%':fuel+'%');
-     $('#anchorBoat').setAttribute('aria-label',t('Anchor','Thả neo')+' · '+fuel+'%');
+     const label=t('Anchor','Thả neo')+' · '+fuel+'%';
+     if($('#anchorBoat').getAttribute('aria-label')!==label)$('#anchorBoat').setAttribute('aria-label',label);
    }
    const market=course.rapids?null:course.marketStop;
    show('#trade',mode==='run'&&!!market&&course.river.id!=='draft'&&!save.trades?.includes(course.river.id+'/'+market.name));
@@ -727,7 +733,7 @@ function hud(){
    const job=course.job;
    const m=course.rescue;
    if(m&&!job.complete)write('#guide',m.missed?L('missed'):m.picked?L('aboard')+' → '+job.name:L('pickup')+' · '+Math.ceil(max(0,m.d-p.d))+' m '+(m.x-p.x>4?'▶':m.x-p.x< -4?'◀':''));
-   else write('#guide',p.arrival&&p.time<3?p.arrival:job&&!job.complete?job.task+' → '+job.name+(course.festival?t(' · No hits',' · Không va chạm'):''):p.time<5?t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp'):t('Next · ','Sắp đến · ')+next.name+'  /  '+Math.ceil(max(0,next.d-p.d))+' m');
+   else write('#guide',p.arrival&&p.time<3?p.arrival:job&&!job.complete?job.task+' → '+job.name+(course.festival?t(' · No hits',' · Không va chạm'):''):touchScreen&&p.time>=4&&p.time<8?t('Hold Brake · Slide ◀ on ▶ to drift left','Giữ Phanh · Vuốt nút ▶ sang trái để trượt'):p.time<4?t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp'):t('Next · ','Sắp đến · ')+next.name+'  /  '+Math.ceil(max(0,next.d-p.d))+' m');
    if(course.slalom){
      const race=course.slalom;
      write('#guide',p.arrival&&p.time<3?p.arrival:t('Stage ','Chặng ')+race.level+' · '+race.clears+'/'+Math.ceil(race.gates.length*.6)+' ⚑ · '+Math.max(0,Math.ceil(race.par-p.time))+'s');
@@ -1242,6 +1248,7 @@ function playFrame(dt){
    show('#raceFilm',true);show('#filmRate',false);show('#clip',clips.holding());
  }
 }
+let lastHud=-Infinity;
 function frame(now){
  const dt=min(.1,max(0,(now-(last??now))/1000));last=now;
  if(phase==='online'&&mode==='count')count=(startClock-performance.now())/1000;
@@ -1281,7 +1288,12 @@ function frame(now){
    }
    if(player.done&&phase!=='online')finish();
  }
- if(!film&&(mode==='count'||mode==='run'))hud();
+ // Keep input, physics, passport triggers and rendering at full cadence.
+ if(!film&&course.tour&&(mode==='count'||mode==='run'))atlas.visit(course,player);
+ if(!film&&(mode==='count'||mode==='run')&&
+    (!touchScreen||!course.tour||mode==='count'||now-lastHud>=32||lineOut)){
+   lastHud=now;hud();
+ }
  // The still frame stays on screen beneath the menu. Never throttle an
  // active room, even while a player has the leave dialog open.
  const still=mode==='pass'||mode==='done'||(mode==='pause'&&phase!=='online');
@@ -1291,7 +1303,7 @@ function frame(now){
  frames++;
  if(now-since>=950){
    const fps=1000*frames/(now-since);
-   const sample=adapt(fps,renderer.getPixelRatio(),mode==='run'&&!document.hidden&&now-since<1500);
+   const sample=adapt(fps,renderer.getPixelRatio(),mode==='run'&&!document.hidden&&now-since<1500,touchScreen&&save.quality===1);
    frames=0;since=now;
    if(sample){
      fx.economy=sample.mirrors;

@@ -146,3 +146,11 @@ body.moreTools #racing:is(#racing) #trade{right:var(--pad);left:auto}
  #racing #anchorBoat{top:105px;right:calc(var(--pad) + 76px)}
  #racing:has(#pedals:not([hidden])) #cluster{--dial:94px;width:min(195px,35vw)}
 }
+#racing #pedals:not([hidden]) #brake.drifting{
+ background:linear-gradient(155deg,#0e7779,#082d42);
+ border-color:#81fff3;box-shadow:0 0 0 3px #36efd63d,inset 0 -3px #16aca5;
+}
+#brake.drifting:before{
+ background:none;border:solid currentColor;border-width:2px 0;
+ transform:skewX(-32deg);height:7px;border-radius:45%;
+}

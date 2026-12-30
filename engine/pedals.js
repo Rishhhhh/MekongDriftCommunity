@@ -1,6 +1,6 @@
 // Drive codes keep the original -1,0,1 steering protocol at full throttle.
 // Adding 3 selects half power, adding 6 requests a controlled stop.
-export function pedals(enabled, changed, language) {
+export function pedals(enabled, changed, language, steering=()=>0) {
   const brake = document.querySelector('#brake');
   const gas = document.querySelector('#gas');
   const labels = ({
@@ -10,7 +10,9 @@ export function pedals(enabled, changed, language) {
   let power = 0;
   function set(value) {
     power = value;
-    brake.textContent = labels[0];
+    const skidding=power===9&&corner;
+    brake.textContent=skidding?({vi:'Trượt',km:'អូស',th:'ดริฟต์',lo:'ດຣິຟ'}[language]||'Drift'):labels[0];
+    brake.classList.toggle('drifting',skidding);
     brake.setAttribute('aria-pressed', String(power >= 6));
     gas.textContent = labels[power >= 6 ? 1 : power === 3 ? 3 : 2];
     gas.classList.toggle('resume', power >= 6);
@@ -21,7 +23,7 @@ export function pedals(enabled, changed, language) {
     if (!enabled() || pointer !== undefined) return;
     pointer=id;
     previous=power;
-    corner=false;
+    corner=!!steering();
     set(6);
     timer=setTimeout(()=>{ if(enabled()) set(9) },160);
   }
@@ -34,13 +36,19 @@ export function pedals(enabled, changed, language) {
   }
   brake.onpointerdown=e=>{
     if(e.button!==0||pointer!==undefined)return;
-    brake.setPointerCapture(e.pointerId);
+    if(!enabled())return;
+    if(e.cancelable)e.preventDefault();
+    try{brake.setPointerCapture(e.pointerId)}catch{}
     begin(e.pointerId);
   };
-  brake.onpointerup=e=>release(e.pointerId);
-  brake.onpointercancel=brake.onlostpointercapture=e=>release(e.pointerId,true);
-  brake.onclick=e=>{ if(!e.detail && enabled() && pointer===undefined)set(6) };
-  window.addEventListener('blur',()=>{if(pointer!==undefined)release(pointer,true)});
+  window.addEventListener('pointerup',e=>release(e.pointerId),true);
+  window.addEventListener('pointercancel',e=>release(e.pointerId,true),true);
+  brake.onlostpointercapture=e=>release(e.pointerId,true);
+  brake.onclick=e=>{ if(!e.detail && !e.pointerType && enabled() && pointer===undefined)set(6) };
+  function interrupt(){
+    if(pointer!==undefined)release(pointer,true);
+  }
+  window.addEventListener('blur',interrupt);
   window.addEventListener('keyup',e=>release(e.code));
   gas.onclick = () => {if(enabled() && pointer===undefined)set(power === 0 ? 3 : 0)};
   window.addEventListener('keydown', e => {
@@ -53,9 +61,14 @@ export function pedals(enabled, changed, language) {
     e.preventDefault();
   });
   return {
+    interrupt,
+    turn(direction){
+      if(pointer===undefined||corner||!direction)return;
+      corner=true;
+      if(power===9)set(9);
+    },
     encode(direction) {
       if(!enabled())return direction;
-      if(pointer!==undefined && direction)corner=true;
       return direction+power;
     },
     reset(){clearTimeout(timer);pointer=undefined;set(0)}

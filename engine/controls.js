@@ -24,14 +24,23 @@ export function helm(canvas,state,rotate,wake,onChange){
      if(e.cancelable)e.preventDefault();
      wake();
      const dir=el===left?-1:el===right?1:e.clientX<canvas.clientWidth/2?-1:1;
-     contacts.set(e.pointerId,{stamp:++last,dir,x:e.clientX});
+     contacts.set(e.pointerId,{stamp:++last,dir,x:e.clientX,home:dir,
+       slide:el!==canvas&&e.pointerType==='touch'});
      try{el.setPointerCapture(e.pointerId)}catch{}
      draw();
    });
    el.addEventListener('pointermove',e=>{
      const c=contacts.get(e.pointerId);if(!c)return;
      if(state()==='shop'){rotate((e.clientX-c.x)*.013);c.x=e.clientX;return}
-     if(el!==canvas)return; // Both steering buttons sit under the left thumb.
+     // Hold the outside edge for its normal turn. Slide inwards to
+     // countersteer with the same thumb, keeping the other on the brake.
+     if(c.slide){
+       const inward=(c.x-e.clientX)*c.home;
+       const dir=inward>=30?-c.home:inward<=12?c.home:c.dir;
+       if(dir!==c.dir){c.dir=dir;c.stamp=++last;draw()}
+       return;
+     }
+     if(el!==canvas)return;
      const dx=e.clientX-canvas.clientWidth/2;
      if(Math.abs(dx)>12&&Math.sign(dx)!==c.dir){c.dir=-c.dir;c.stamp=++last;draw()}
    });
