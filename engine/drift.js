@@ -1,3 +1,4 @@
+import {governor} from './adaptive.js';
 import {crewLink} from './crew.js';
 import {readLanguage,phrase} from './languages.js';
 import {weather,rescuePoint,rescueStep,homes} from './life.js';
@@ -86,7 +87,7 @@ sun.position.set(3.43,4,-8);scene.add(sun,fill,ambient);
 cam.layers.enable(1);
 const water=river(renderer,scene,cam);
 const drawLoot=collectibles(scene),drawRocks=obstacles(scene),drawFalls=waterfalls(scene);
-let cap=1.65,dirty=true;
+let adapt=governor(),cap=1.65,dirty=true;
 function resize(){
  dirty=true;
  const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
@@ -355,7 +356,7 @@ function apply(){
  write('#presetHint',[t('Fewer effects for slower phones.','Giảm hiệu ứng cho máy cấu hình thấp.'),t('Water reflections with gentler motion.','Mặt nước phản chiếu, chuyển động dịu hơn.'),t('Full lighting and spray. Uses more battery.','Ánh sáng và bọt nước tối đa. Tốn pin hơn.')][save.quality]);
  fx=preset(save.quality);persist();resize();
 }
-[...$('#presets').children].forEach((b,i)=>b.onclick=()=>{cap=1.65;save.quality=i;apply()});
+[...$('#presets').children].forEach((b,i)=>b.onclick=()=>{adapt=governor();cap=1.65;save.quality=i;apply()});
 const ride=suspension();
 const sound=motorSound(),camRig=rig(cam,reduced),effects=createEffects(scene);
 const steering=helm(canvas,()=>mode,dx=>orbit+=dx,sound.wake,()=>{if(phase==='online')net.kick()});
@@ -370,7 +371,19 @@ $('#camera').onclick=()=>{
  write('#viewName',shots[shot]);clearTimeout(shotTimer);
  shotTimer=setTimeout(()=>write('#viewName',''),1450);
 };
+const extras=$('#extras');
+extras.setAttribute('aria-label',({en:'More',vi:'Thêm',km:'ផ្សេងទៀត',lo:'ເພີ່ມ',th:'เพิ่มเติม'})[language]);
+function fold(open=false){
+ extras.setAttribute('aria-expanded',String(open));
+ document.body.classList.toggle('moreTools',open);
+}
+extras.onclick=()=>fold(!document.body.classList.contains('moreTools'));
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('#extras,#wave,#trade,#sound,#fx,#settings'))fold();
+});
+for(const id of ['#wave','#trade','#sound','#fx'])$(id).addEventListener('click',()=>fold());
 function setMode(s){
+ fold();
  if(s==='done')together.leave();
  if(mode==='moored'&&s!=='moored'){stopover.close();shot=shots[save.camera]?save.camera:0}
  show('#anchorBoat',false);
@@ -380,7 +393,7 @@ function setMode(s){
  mode=s;document.body.dataset.mode=mode;
  const racing=s==='run'||s==='count';
  for(const id of ['#hud','#racing','#pause'])show(id,racing);
- show('#pedals',racing&&!film&&phase!=='film'&&phase!=='lesson'&&!course.legacy);
+ show('#pedals',(phase!=='online'||room?.driveVersion===2)&&racing&&!film&&phase!=='film'&&phase!=='lesson'&&!course.legacy);
  show('#camera',racing);show('#lobby',s==='lobby');
  show('#tripTools',course.tour&&s==='pause');
  show('#end',s==='pause'&&course.id==='endless');
@@ -1053,7 +1066,7 @@ function drawRivals(dt,view,room){
  }
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&room)dock()});
-let last,frames=0,since=0,fps=0,slow=0;
+let last,frames=0,since=0;
 let film=null,filmId=0;
 function offerFilm(id,frag){
  show(id,!!frag);
@@ -1234,16 +1247,18 @@ function frame(now){
  // The still frame stays on screen beneath the menu. Never throttle an
  // active room, even while a player has the leave dialog open.
  const still=mode==='pass'||mode==='done'||(mode==='pause'&&phase!=='online');
- if(still&&!dirty){since=frames=0;requestAnimationFrame(frame);return}
+ if(still&&!dirty){adapt(0,0,false);since=frames=0;requestAnimationFrame(frame);return}
  dirty=false;draw(dt);if(film&&!film.live)clips.draw(player,translate(course.name,lang));
  if(!since)since=now;
  frames++;
  if(now-since>=950){
-   fps=Math.round(1000*frames/(now-since));frames=0;since=now;
-   // Ease mirror load before reducing the whole scene. Preserve sharp UI.
-   slow=fps<52&&!document.hidden&&mode==='run'?slow+1:0;
-   fx.economy=slow>=2||fx.economy&&fps<58;
-   if(slow>=4&&renderer.getPixelRatio()>.85){cap=max(.8,renderer.getPixelRatio()*.82);resize();slow=0}
+   const fps=1000*frames/(now-since);
+   const sample=adapt(fps,renderer.getPixelRatio(),mode==='run'&&!document.hidden&&now-since<1500);
+   frames=0;since=now;
+   if(sample){
+     fx.economy=sample.mirrors;
+     if(sample.cap!==undefined&&sample.cap!==cap){cap=sample.cap;resize()}
+   }
  }
  requestAnimationFrame(frame);
 }

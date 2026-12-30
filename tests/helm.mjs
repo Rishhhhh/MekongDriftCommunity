@@ -45,3 +45,8 @@ const me=state.players.find(p=>p.id===host.you);
 assert.equal(me.v,0);
 assert(state.players.find(p=>p.id===guest.you).d>me.d);
 console.log('PASS two-seat referee, braking and rejected inputs');
+assert.equal(state.driveVersion,2);
+now+=900;
+const held=send(host,'poll').players.find(p=>p.id===host.you);
+assert.equal(held.v,0);
+assert.equal(held.d,me.d);

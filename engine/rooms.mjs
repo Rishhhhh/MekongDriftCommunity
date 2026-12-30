@@ -94,7 +94,7 @@ function advance(r,now){
    const t=r.startAt+r.tick*tickMS;
    for(const s of racing){
      if(s.p.done)continue;
-     if(t-s.steered>600)s.input=0;
+     if(t-s.steered>600)s.input=3*Math.round(s.input/3)||0; // Centre the helm, preserve throttle and brake.
      const last=s.turns.at(-1);
      if(last?.input===s.input)last.n++;
      else if(s.turns.length<2200)s.turns.push({input:s.input,n:1});
@@ -129,7 +129,7 @@ function snapshot(r,me,now,issue=false,watch=false){
    return {...p,id:s.id,name:s.alias.includes(' ')&&s.alias.length>10?s.alias:'Pilot '+(s.id+1),seq:s.seq,input:s.input,ready:s.ready,left:s.left,rematch:s.rematch,
      dnf:s.dnf,rank:order.indexOf(s)+1};
  });
- return {ok:true,status:200,public:!!r.public,watch,code:r.code,...(issue?{token:me.token,driverName:me.alias}:{}),you:me.id,host:r.host,
+ return {ok:true,status:200,driveVersion:2,public:!!r.public,watch,code:r.code,...(issue?{token:me.token,driverName:me.alias}:{}),you:me.id,host:r.host,
    course:r.course,round:r.round,phase:r.phase,rev:++r.revision,now,startAt:r.startAt,tick:r.tick,players};
 }
 

@@ -14,6 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await p.waitForSelector('body[data-mode=run]');
     await p.waitForFunction(()=>document.querySelector('#lead').textContent.includes('/3'));
     await p.waitForFunction(()=>document.querySelector('#speed').textContent*1>=35);
+    await p.click('#extras');
     assert(await p.evaluate(()=>['pause','camera','sound','fx'].every(id=>{
       const r=document.getElementById(id).getBoundingClientRect();
       return r.width>0&&r.left>=0&&r.right<=innerWidth;
@@ -22,6 +23,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     if(id==='hau'){
      await p.click('#trade');
      await p.waitForFunction(()=>JSON.parse(localStorage.getItem('mekong.drift.v2')).trades?.length===1);
+     await p.click('#extras');
      await p.click('#wave');
      await p.waitForFunction(()=>document.querySelector('#message').textContent.includes('Xin'));
     }

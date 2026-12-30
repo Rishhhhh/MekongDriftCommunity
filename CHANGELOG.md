@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Steer with your left thumb and control speed with your right. Open … for sound, graphics and nearby interactions.
+- Reflections and scene resolution adapt during play. The speedometer stays sharp. A late steering update no longer releases the brake.
+
 - Brake to a stop, tap Go to resume, or alternate Slow and Fast. Keyboard controls are Space, W and X. The community referee and replay decoder now accept the same drive controls.
 
 - Added a contributor release checklist and automated candidate preparation. Production remains a separate SFE decision.

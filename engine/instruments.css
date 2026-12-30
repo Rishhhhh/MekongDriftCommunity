@@ -62,3 +62,42 @@ body[data-mode=run] #message{bottom:max(23vh,calc(146px + max(4vh,env(safe-area-
  #racing:has(#pedals:not([hidden])) :is(#trade,#wave){bottom:14px;left:calc(var(--pad) + 96px);right:auto;font-size:11px;padding:4px}
  #racing:has(#pedals:not([hidden])) #trade{right:calc(var(--pad) + 96px);left:auto}
 }
+
+/* Leave the wake visible. Secondary actions fold out from the top rail. */
+#extras{display:none}
+body:is([data-mode=run],[data-mode=count]) #extras{display:inline-flex;letter-spacing:1px}
+body:is([data-mode=run],[data-mode=count]):not(.moreTools) :is(#fx,#sound,#trade,#wave){display:none}
+body.moreTools :is(#fx,#sound){position:fixed;top:calc(70px + env(safe-area-inset-top));z-index:10;right:var(--pad)}
+body.moreTools #sound{right:calc(var(--pad) + 54px)}
+body.moreTools #extras{background:var(--gold);color:#092c31}
+body.moreTools #racing:is(#racing) :is(#trade,#wave){bottom:calc(140px + env(safe-area-inset-bottom));left:var(--pad);right:auto}
+body.moreTools #racing:is(#racing) #trade{right:var(--pad);left:auto}
+#racing:has(#pedals:not([hidden])) footer{justify-content:flex-start;gap:6px;align-items:center;min-height:72px}
+#racing:has(#pedals:not([hidden])) footer>button{width:clamp(44px,13vw,78px);height:56px;padding:0;border-radius:19px}
+#racing:has(#pedals:not([hidden])) #cluster{position:absolute;left:50%;transform:translateX(-50%);--dial:130px;width:var(--dial);pointer-events:none}
+#racing #pedals{bottom:calc(max(4vh,env(safe-area-inset-bottom),18px) + 10px);justify-content:flex-end;gap:6px}
+#racing #pedals button{width:clamp(45px,14vw,86px);padding:2px;min-height:52px;font-size:clamp(12px,3vw,15px)}
+@media(max-width:750px){
+ #racing #pedals{right:9px;bottom:calc(max(3.5vh,env(safe-area-inset-bottom),14px) + 10px)}
+ #racing:has(#pedals:not([hidden])) footer{left:9px;right:9px;bottom:max(3.5vh,env(safe-area-inset-bottom),14px)}
+ #racing:has(#pedals:not([hidden])) #cluster{--dial:clamp(98px,30vw,120px)}
+ #racing:has(#pedals:not([hidden])) #speed{font-size:21px}
+ #racing:has(#pedals:not([hidden])) #boatVitals{font-size:9px}
+}
+@media(max-width:360px){
+ #racing #pedals,#racing:has(#pedals:not([hidden])) footer{gap:3px}
+ #racing #pedals button{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #racing #pedals{bottom:calc(max(11px,env(safe-area-inset-bottom)) + 10px);right:var(--pad)}
+ #racing:has(#pedals:not([hidden])) footer{bottom:max(11px,env(safe-area-inset-bottom));left:var(--pad);right:var(--pad)}
+ #racing:has(#pedals:not([hidden])) #cluster{--dial:104px;width:202px}
+ #racing:has(#pedals:not([hidden])) footer>button,#racing #pedals button{width:min(12vw,76px)}
+ body.moreTools #racing:is(#racing) :is(#trade,#wave){bottom:95px}
+}
+#racing:has(#pedals:not([hidden])) #revDial{margin-bottom:8px}
+#racing:has(#pedals:not([hidden])) footer>button svg{flex:none}
+@media(max-width:360px){
+ #racing:has(#pedals:not([hidden])) #hull div{width:25px}
+ #racing:has(#pedals:not([hidden])) #condition{max-width:90px;overflow:hidden;text-overflow:ellipsis}
+}
