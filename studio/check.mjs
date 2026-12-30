@@ -31,3 +31,16 @@ for (const [i, mesh] of stock.entries()) {
   assert.deepEqual(mesh.index?.array, painted[i].index?.array);
 }
 console.log('PASS paint format, rejected fields and unchanged Swift mesh positions and indices');
+
+const shape = {...sample, version:2, profile:'dart', trim:1, bow:10};
+for (const invalid of [{bow:11},{trim:3},{profile:'trade'},{speed:3},{bow:0.4},{engine:2}]) {
+  assert.throws(()=>readPaint(JSON.stringify({...shape,...invalid})));
+}
+function hull(bow) {
+  const design = readPaint(JSON.stringify({...shape,bow}));
+  return meshes(createBoat({}, {...design,palette:colours(design)}))[0].attributes.position.array;
+}
+const high = hull(10), low = hull(-10);
+assert.notDeepEqual(high, low);
+assert(high.every((x,i)=>Number.isFinite(x) && (Math.abs(x-low[i]) < (i%3===1 ? .25 : .005))));
+console.log('PASS bounded bow geometry, visual profiles and forbidden stats');

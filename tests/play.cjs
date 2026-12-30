@@ -30,12 +30,12 @@ const server=spawn(process.execPath,['server.mjs','--review'],{env:{...process.e
    await b.click('#sail');await b.waitForSelector('body[data-mode=run]');await capture(b,'ride');
    console.log('PASS video and river entry');
    await b.goto(url);await b.locator('.skin').first().click();await b.waitForSelector('body[data-ready]');
-   await b.fill('#primary','#eb1664');await b.click('#send');await b.fill('[name=artist]','An');await b.fill('[name=title]','Sắc hồng');
+   await b.selectOption("#profile","barge");await b.selectOption("#trim","2");await b.fill("#bow","7");await b.fill('#primary','#eb1664');await b.click('#send');await b.fill('[name=artist]','An');await b.fill('[name=title]','Sắc hồng');
    await b.check('input[type=checkbox]');await b.click('#submit');await b.waitForFunction(()=>document.querySelector('output').textContent.includes('Chờ'));
    assert.deepEqual(await (await a.request.get(url+'/gallery')).json(),[]);
    const mod=await browser.newPage();await mod.goto('http://127.0.0.1:8685');await mod.getByText(/Approve/).click();
    await mod.getByText(/approved/).waitFor();await a.reload();await a.getByText(/Sắc hồng/).click();
-   await a.waitForSelector('body[data-ready]');assert.equal(await a.inputValue('#primary'),'#eb1664');await a.click('#tryPaint');await a.waitForSelector('#go');await capture(a,'trial');
+   await a.waitForSelector('body[data-ready]');assert.equal(await a.inputValue('#primary'),'#eb1664');assert.equal(await a.inputValue("#profile"),"barge");assert.equal(await a.inputValue("#bow"),"7");await a.click('#tryPaint');await a.waitForSelector('#go');await capture(a,'trial');
    await a.click('#go');await a.waitForSelector('body[data-mode=run]');await mod.getByText(/Close/).click();await mod.getByText(/closed/).waitFor();
    assert.deepEqual(await (await a.request.get(url+'/gallery')).json(),[]);
    console.log('PASS local approval, gallery, paint trial, removal');

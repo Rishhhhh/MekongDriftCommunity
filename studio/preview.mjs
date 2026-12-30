@@ -1,5 +1,5 @@
 import * as T from '/game/vendor/three.module.min.js';
-import {previewPaint} from '/engine/boats.js';
+import {createBoat} from '/engine/boats.js';
 import {channels, colours, readPaint} from './paint.mjs';
 
 import {remember} from '/hub/receipts.mjs';
@@ -28,7 +28,8 @@ function render() {
 }
 
 function selection() {
-  const paint = {version: 1};
+  const paint = {version: 2, profile: find('#profile').value,
+    trim: Number(find('#trim').value), bow: Number(find('#bow').value)};
   for (const key of channels) paint[key] = find('#' + key).value;
   return readPaint(JSON.stringify(paint));
 }
@@ -43,7 +44,10 @@ function repaint() {
     });
   }
   boat = new T.Group();
-  const model = previewPaint(...colours(selection()));
+  const design = selection();
+  find('header span').textContent = design.profile.toUpperCase() + ' / ' +
+    (localStorage.getItem('mekong.lang') === 'en' ? 'LOCAL' : 'TRÊN MÁY');
+  const model = createBoat({}, {...design, palette: colours(design)});
   // Rotate around the whole craft, including the long drive shaft.
   model.position.z = -new T.Box3().setFromObject(model).getCenter(new T.Vector3()).z;
   boat.add(model);
@@ -53,14 +57,18 @@ function repaint() {
 
 const original = selection();
 function use(paint) {
+  find('#profile').value = paint.profile ?? 'swift';
+  find('#trim').value = paint.trim ?? 0;
+  find('#bow').value = paint.bow ?? 0;
   for (const key of channels) find('#' + key).value = paint[key];
   repaint();
 }
 find('#turn').oninput = render;
 find('section').onchange = repaint;
+find('fieldset').onchange = repaint;
 find('#reset').onclick = () => {
   use(original);
-  status.textContent = t('Original colours restored.','Đã khôi phục màu gốc.');
+  status.textContent = t('Original boat restored.','Đã khôi phục màu gốc.');
 };
 const picker = find('input[type=file]');
 find('#open').onclick = () => picker.click();
@@ -70,9 +78,9 @@ picker.onchange = async () => {
   try {
     if (file.size > 512) throw Error();
     use(readPaint(await file.text()));
-    status.textContent = t('Paint loaded.','Đã mở mẫu.');
+    status.textContent = t('Boat loaded.','Đã mở mẫu.');
   } catch {
-    status.textContent = t('Invalid paint file. Your colours are unchanged.','Tệp không hợp lệ. Màu vẫn giữ nguyên.');
+    status.textContent = t('Invalid boat file. Your colours are unchanged.','Tệp không hợp lệ. Màu vẫn giữ nguyên.');
   } finally {
     picker.value = '';
   }
@@ -81,7 +89,7 @@ find('#save').onclick = () => {
   const data = new Blob([JSON.stringify(selection(), null, 2)], {type: 'application/json'});
   const link = document.createElement('a');
   link.href = URL.createObjectURL(data);
-  link.download = 'mekong-paint.json';
+  link.download = 'mekong-boat.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 };
@@ -92,10 +100,12 @@ const en = localStorage.getItem('mekong.lang') === 'en';
 const t = (english, vietnamese) => en ? english : vietnamese;
 document.documentElement.lang = t('en','vi');
 if (!en) {
-  find('h1').textContent = 'Xưởng sơn';
-  find('header span').textContent = 'SWIFT / TRÊN MÁY';
+  find('h1').textContent = 'Xưởng thuyền';
+  document.querySelectorAll('fieldset label').forEach((label,i) =>
+    label.firstChild.nodeValue = ['Dáng','Viền','Độ cao mũi'][i]);
+  [...find('#trim').options].forEach((o,i) => o.textContent=['Sọc','Vàng','Đen'][i]);
   find('#turn').setAttribute('aria-label','Xoay thuyền');
-  canvas.setAttribute('aria-label','Mẫu thuyền Swift');
+  canvas.setAttribute('aria-label','Mẫu thuyền');
   document.querySelectorAll('section label').forEach((label,i) =>
     label.firstChild.nodeValue = ['Thân','Màu tối','Sọc'][i]);
   find('#reset').textContent = 'Đặt lại';
