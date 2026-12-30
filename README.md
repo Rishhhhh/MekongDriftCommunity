@@ -12,6 +12,10 @@
 
 </div>
 
+## At the helm
+
+Steer with the arrows at the two edges. Tap **Brake** to stop or hold it for a shorter stop. For a tight bend, hold Brake and turn, then release to regain grip. Tap **Go** to pull away. **Slow** and **Fast** change cruising speed. In free roam, drop anchor below the chart. Raise it at the pier before moving off.
+
 ## Meet at Cần Thơ
 
 Pick the same pier and direction as a friend. Cast off, drop anchor and open **Crew**. One pilot creates a code. The other joins. Keep your bows within 45 metres for a 250-metre run together. When the sky turns grey, watch the wake of the boat ahead.

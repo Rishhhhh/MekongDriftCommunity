@@ -11,7 +11,7 @@ const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('mekong.drift.v2')
    p.on('pageerror',e=>{console.error(e.stack);errors.push(e.message)});
    await p.addInitScript(l=>localStorage.setItem('mekong.lang',l),lang);
    await p.goto(base+'#river=hau/6');
-   await p.click('#sail');await p.waitForSelector('#trade');await p.click('#anchorBoat');
+   await p.click('#sail');await p.waitForSelector('#trade:not([hidden])',{state:'attached'});await p.click('#anchorBoat');
    assert.equal(await p.getAttribute('html','lang'),lang);
    await p.click('#homeOpen');await p.click('#roof2');await p.click('#pack');
    assert.equal((await saved(p)).houseRoof,2);assert((await saved(p)).charts.hau.reserve);

@@ -192,6 +192,8 @@ function trafficStep(c,p){
  }
 }
 function motion(c,p,input,dt){
+ const hard=input>=8, stopping=input>=5, slow=input>=2&&!stopping;
+ input-=hard?9:stopping?6:slow?3:0;
  const h=hulls[p.build.hull],storm=c.id==='monsoon';
  // Tiller response drives a damped yaw spring. The light hull winds up
  // faster but sheds sideways speed more slowly. Opposite lock bites earlier.
@@ -202,9 +204,12 @@ function motion(c,p,input,dt){
  p.rate+=(frequency*frequency*(p.steer-p.helm)-1.78*frequency*p.rate)*dt;
  p.helm=clamp(p.helm+p.rate*dt,-1,1);
  const opposite=p.vel*p.steer<0;
- const grip=(h.grip-(storm?.45:0))*(opposite?1.32:1);
+ // Shift weight onto the bow, then let the stern settle progressively.
+ const skid=hard&&input!==0?clamp((p.v-5)/8,0,1):0;
+ p.skid=(p.skid||0)+(skid-(p.skid||0))*(1-exp(-dt*(skid?14:5)));
+ const grip=(1-.32*p.skid)*(h.grip-(storm?.45:0))*(opposite?1.32:1);
  const thrust=clamp(.52+p.v*.022,.5,1.1);
- const target=p.helm*h.turn*thrust;
+ const target=(1+.28*p.skid)*p.helm*h.turn*thrust*(stopping?clamp(p.v/9,0,1):1);
  // A planing hull has less lateral bite. Let the stern carry through on
  // release, then load the opposite rail as the helm crosses neutral. Keep
  // v2 lateral response exact for old shared challenges.
@@ -216,23 +221,29 @@ function motion(c,p,input,dt){
  const cruise=(c.tour?[9,16,24][p.pace]+1.9*c.sign:22+2.4*p.build.engine)+(p.boost>0?7:0)+pace;
  // Quadratic water resistance, planing lift and turn-induced drag.
  const drag=.14*abs(p.vel)+.075*abs(lateral)+2.4*abs(p.helm);
- const speed=max(7,cruise-drag);
+ const speed=slow?max(4,.52*cruise-drag):max(7,cruise-drag);
+ if(stopping){
+   // Reverse thrust plus drag. Retain the stern slide on entry, settle at rest.
+   p.v=max(0,p.v-((hard?15:9)+.022*p.v*p.v)/h.inertia*dt);
+   if(!p.v)p.vel=0;
+ }else
  p.v+=(speed*speed-p.v*p.v)/speed*(1.03/h.inertia)*dt;
  p.current=c.tour?c.sign*(1.45+1.75*(c.flood||0))*sin(p.d*.061):storm?4.3*sin(.052*p.d+1.1)+1.6*cos(.132*p.d):
    c.id==='endless'?(2.1+.44*pace)*(channel(c.seed+33,p.d,42)-.5):0;
+ if(stopping)p.current*=min(1,p.v/4);
  const next=min(c.length,p.d+p.v*dt);
  p.x+=(c.center(next)-c.center(p.d))*.77+(p.vel+p.current)*dt;
  p.d=next;
  // Look downstream of the tangent so the bow leads the stern.
  // Limit angular velocity through tight bends, including on impact.
  const tangent=atan((c.center(p.d+6)-c.center(p.d-2))/8);
- const yawGoal=clamp(-tangent-.63*p.helm-.18*p.kick,-1.38,1.38);
+ const yawGoal=clamp(-tangent-(.63+.24*p.skid)*p.helm-.18*p.kick,-1.38,1.38);
  const maxYaw=dt*3.3/h.inertia;
  p.yaw+=clamp((yawGoal-p.yaw)*(1-exp(-dt*17)),-maxYaw,maxYaw);
  p.slip=-p.yaw-tangent-atan(p.vel/max(p.v,5));
  const wave=sin(p.d*.64+p.time*2.4)+.55*cos(p.d*1.51-p.time*4);
  const chop=(storm?1.5:1)*(.35+min(1,p.v/28));
- const roll=.14*p.helm+.0022*lateral+.025*wave*chop-.16*p.kick;
+ const roll=(.14+.12*p.skid)*p.helm+.0022*lateral+.025*wave*chop-.16*p.kick;
  p.roll+=(clamp(roll,-.36,.36)-p.roll)*(1-exp(-dt*8));
  p.pitch+=(.002*p.v+.013*wave*chop+.06*abs(p.kick)-p.pitch)*(1-exp(-dt*11));
  p.heave=.03*wave*chop+.018*min(1,p.v/24);

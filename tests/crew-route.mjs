@@ -85,7 +85,7 @@ function voyage(sign){
  assert.equal(transfers,5);
  assert.equal(score,250);
  assert.equal(service({op:'leave',code,token:host.token}).status,200);
- assert.equal(send(join.token,pose(legs.at(-1),d,2)).status,404);
+ assert.equal(send(join.token,pose(legs.at(-1),d,2)).ended,true);
 
  // A captain can send the code at the old pier and meet their partner after crossing.
  const captain=service({op:'host',...pose(legs[0],metres.get(legs[0])-4,0)});
@@ -106,3 +106,27 @@ function voyage(sign){
 }
 voyage(-1);
 voyage(1);
+
+// A finish recorded on the final caller's tick must survive immediate departure.
+for(const quit of [true,false]){
+ let now=0;
+ const api=createCrews(()=>now);
+ const pose={river:'hau',sign:1,x:0,d:0,yaw:0,roll:0,v:14};
+ const {code,token}=api({...pose,op:'host'});
+ const guest=api({...pose,op:'join',code});
+ const sync=(token,d)=>api({...pose,op:'sync',code,token,d});
+ for(let d=10;d<=250;d+=10){
+   now+=600;sync(token,d);now+=85;
+   const r=sync(guest.token,d);
+   if(d===250)assert.equal(r.finishIn,330);
+ }
+ if(quit)api({op:'leave',code,token:guest.token});
+ now+=110;
+ const final=sync(token,251);
+ assert.equal(final.progress,250);
+ if(quit){
+   assert(final.ended);
+   assert.equal(sync('unknown',251).status,404);
+   now+=11000;assert.equal(sync(token,251).status,404);
+ }else assert.equal(final.finishIn,220);
+}

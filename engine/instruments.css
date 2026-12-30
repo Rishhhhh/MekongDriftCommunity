@@ -41,3 +41,108 @@ body[data-mode=run] #message{bottom:max(23vh,calc(146px + max(4vh,env(safe-area-
  #loot svg{width:13px;height:13px}
  body[data-mode=run] #message{bottom:max(27vh,calc(79px + max(11px,env(safe-area-inset-bottom))))}
 }
+
+/* Keep steering and power on separate touch targets. */
+#pedals{position:absolute;bottom:calc(max(4vh,env(safe-area-inset-bottom),18px) + 128px);left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;pointer-events:none}
+#pedals[hidden]{display:none}
+#pedals button{pointer-events:auto;touch-action:none;border-radius:18px;width:92px;min-height:48px;padding:5px;border:1px solid #fff5;font-size:15px;font-weight:800;color:white;background:#053d3af0}
+#pedals #brake{background:#832c27ee;border-color:#ff9882}
+#pedals #brake[aria-pressed=true]{background:#df4732;box-shadow:0 0 0 3px #ffcf9f66}
+#pedals #gas.resume{background:#ffbf47;color:#03272a}
+#pedals button:active{transform:scale(.95)}
+#racing:has(#pedals:not([hidden])) :is(#trade,#wave){bottom:calc(max(4vh,env(safe-area-inset-bottom),18px) + 196px)}
+@media(max-width:750px){
+ #pedals{bottom:calc(max(3.5vh,env(safe-area-inset-bottom),14px) + 114px)}
+ #pedals button{width:22vw;font-size:14px}
+ #racing:has(#pedals:not([hidden])) :is(#trade,#wave){bottom:calc(max(3.5vh,env(safe-area-inset-bottom),14px) + 180px)}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #pedals{bottom:calc(max(11px,env(safe-area-inset-bottom)) + 90px)}
+ #pedals button{width:78px;min-height:44px}
+ #racing:has(#pedals:not([hidden])) :is(#trade,#wave){bottom:14px;left:calc(var(--pad) + 96px);right:auto;font-size:11px;padding:4px}
+ #racing:has(#pedals:not([hidden])) #trade{right:calc(var(--pad) + 96px);left:auto}
+}
+
+/* Leave the wake visible. Secondary actions fold out from the top rail. */
+#extras{display:none}
+body:is([data-mode=run],[data-mode=count]) #extras{display:inline-flex;letter-spacing:1px}
+body:is([data-mode=run],[data-mode=count]):not(.moreTools) :is(#fx,#sound,#trade,#wave){display:none}
+body.moreTools :is(#fx,#sound){position:fixed;top:calc(70px + env(safe-area-inset-top));z-index:10;right:var(--pad)}
+body.moreTools #sound{right:calc(var(--pad) + 54px)}
+body.moreTools #extras{background:var(--gold);color:#092c31}
+body.moreTools #racing:is(#racing) :is(#trade,#wave){bottom:calc(140px + env(safe-area-inset-bottom));left:var(--pad);right:auto}
+body.moreTools #racing:is(#racing) #trade{right:var(--pad);left:auto}
+#racing:has(#pedals:not([hidden])) footer{justify-content:flex-start;gap:6px;align-items:center;min-height:72px}
+#racing:has(#pedals:not([hidden])) footer>button{width:clamp(44px,13vw,78px);height:56px;padding:0;border-radius:19px}
+#racing:has(#pedals:not([hidden])) #cluster{position:absolute;left:50%;transform:translateX(-50%);--dial:130px;width:var(--dial);pointer-events:none}
+#racing #pedals{bottom:calc(max(4vh,env(safe-area-inset-bottom),18px) + 10px);justify-content:flex-end;gap:6px}
+#racing #pedals button{width:clamp(45px,14vw,86px);padding:2px;min-height:52px;font-size:clamp(12px,3vw,15px)}
+@media(max-width:750px){
+ #racing #pedals{right:9px;bottom:calc(max(3.5vh,env(safe-area-inset-bottom),14px) + 10px)}
+ #racing:has(#pedals:not([hidden])) footer{left:9px;right:9px;bottom:max(3.5vh,env(safe-area-inset-bottom),14px)}
+ #racing:has(#pedals:not([hidden])) #cluster{--dial:clamp(98px,30vw,120px)}
+ #racing:has(#pedals:not([hidden])) #speed{font-size:21px}
+ #racing:has(#pedals:not([hidden])) #boatVitals{font-size:9px}
+}
+@media(max-width:360px){
+ #racing #pedals,#racing:has(#pedals:not([hidden])) footer{gap:3px}
+ #racing #pedals button{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #racing #pedals{bottom:calc(max(11px,env(safe-area-inset-bottom)) + 10px);right:var(--pad)}
+ #racing:has(#pedals:not([hidden])) footer{bottom:max(11px,env(safe-area-inset-bottom));left:var(--pad);right:var(--pad)}
+ #racing:has(#pedals:not([hidden])) #cluster{--dial:104px;width:202px}
+ #racing:has(#pedals:not([hidden])) footer>button,#racing #pedals button{width:min(12vw,76px)}
+ body.moreTools #racing:is(#racing) :is(#trade,#wave){bottom:95px}
+}
+#racing:has(#pedals:not([hidden])) #revDial{margin-bottom:8px}
+#racing:has(#pedals:not([hidden])) footer>button svg{flex:none}
+@media(max-width:360px){
+ #racing:has(#pedals:not([hidden])) #hull div{width:25px}
+ #racing:has(#pedals:not([hidden])) #condition{max-width:90px;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* Thumb arcs: outer steering, inner pedals, clear sight line down the river. */
+#racing:has(#pedals:not([hidden])) {
+ --helm-edge:max(12px,env(safe-area-inset-left),env(safe-area-inset-right),3vw);
+ --helm-base:max(13px,env(safe-area-inset-bottom),3vh);
+ --helm-size:clamp(46px,13.5vw,76px);
+ --helm-space:clamp(4px,1.35vw,14px);
+}
+#racing:has(#pedals:not([hidden])) footer{
+ left:var(--helm-edge);right:var(--helm-edge);bottom:var(--helm-base);
+ justify-content:space-between;height:var(--helm-size);min-height:0;
+}
+#racing #pedals:not([hidden]){
+ inset:auto calc(var(--helm-edge) + var(--helm-size) + var(--helm-space)) var(--helm-base);
+ justify-content:space-between;align-items:center;height:var(--helm-size);
+}
+#racing:has(#pedals:not([hidden])) footer>button,#racing #pedals:not([hidden]) button{
+ width:var(--helm-size);height:var(--helm-size);min-height:0;
+ border-radius:50%;background:linear-gradient(155deg,#133e4def,#051e2be8);
+ border:1px solid #a8eaffb8;box-shadow:inset 0 -3px 0 #42d9ff85,inset 0 1px 5px #b0f8ff40,0 3px 10px #00151a72;
+ transition:transform 85ms ease,background-color 85ms;
+}
+#racing:has(#pedals:not([hidden])) footer>button.on{background:#116985;transform:scale(.93);color:white}
+#racing #pedals:not([hidden]) button{width:calc(var(--helm-size) - 2px);height:calc(var(--helm-size) - 2px);font-size:clamp(10px,2.8vw,14px);flex-direction:column;gap:1px;font-style:normal;line-height:1.1}
+#racing #pedals:not([hidden]) #brake{background:linear-gradient(155deg,#822b35,#38131c);border-color:#ff9a83;box-shadow:inset 0 -3px 0 #f15a51,0 3px 10px #17010163}
+#racing #pedals:not([hidden]) #brake[aria-pressed=true]{background:#c13730;box-shadow:0 0 0 3px #ff988277}
+#racing #pedals:not([hidden]) #gas{background:linear-gradient(155deg,#63410c,#30200a);color:#ffe49e;border-color:#fed274;box-shadow:inset 0 -3px 0 #edac24,0 3px 10px #170a0163}
+#racing #pedals:not([hidden]) #gas.resume{background:var(--gold);color:#142729}
+#brake:before,#gas:before{content:'';width:17px;height:12px;background:currentColor}
+#brake:before{background:linear-gradient(90deg,transparent 18%,currentColor 18% 42%,transparent 42% 58%,currentColor 58% 82%,transparent 82%)}
+#gas:before{clip-path:polygon(0 0,25% 0,51% 50%,25% 100%,0 100%,26% 50%,0 0,49% 0,74% 0,100% 50%,74% 100%,49% 100%,75% 50%,49% 0)}
+#racing:has(#pedals:not([hidden])) #cluster{bottom:-5px;--dial:clamp(90px,27vw,130px);border-color:#ffe8b266}
+#racing #chart{top:max(118px,19vh,calc(env(safe-area-inset-top) + 101px))}
+#racing #anchorBoat{left:auto;right:max(11px,env(safe-area-inset-right),3vw);top:max(248px,calc(19vh + 161px));padding:3px 10px;min-width:60px;flex-direction:column;gap:2px;border-radius:16px;font-size:10px}
+#anchorBoat svg{width:22px;height:22px}
+#racing #anchorBoat:disabled{border-color:var(--gold);color:var(--gold)}
+@media(max-width:750px){
+ #racing #anchorBoat{top:max(255px,calc(19vh + 141px),calc(env(safe-area-inset-top) + 242px))}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #racing:has(#pedals:not([hidden])){--helm-size:clamp(46px,15vh,66px)}
+ #racing #chart{top:94px;width:67px}
+ #racing #anchorBoat{top:105px;right:calc(var(--pad) + 76px)}
+ #racing:has(#pedals:not([hidden])) #cluster{--dial:94px;width:min(195px,35vw)}
+}

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {governor} from '../engine/adaptive.js';
+const sample=governor();
+assert.deepEqual(sample(21,1,true),{mirrors:false,cap:undefined});
+assert.equal(sample(31,1,true).mirrors,true);
+assert.equal(sample(30,1,false),undefined);
+assert.equal(sample(30,1,true).cap,undefined);
+sample(30,1,true);
+assert.equal(sample(30,1,true).cap,.82);
+for(let i=0;i<7;i++)assert.equal(sample(60,.82,true).cap,undefined);
+assert.equal(sample(60,.82,true).cap.toFixed(2),"0.92");
+for(let i=0;i<4;i++)sample(60,.92,true);
+assert.equal(sample(60,.92,true).mirrors,false);
+console.log('PASS graphics load, pause, floor and recovery');

@@ -15,7 +15,7 @@ const base='http://127.0.0.1:8696/mekongdrift';
    const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('mekong.drift.v2')));
    await p.addInitScript(lang=>localStorage.setItem('mekong.lang',lang),phone?'vi':'en');
    await p.goto(base+'#river=hau/6');await tap('#sail');
-   await p.waitForSelector('#trade');await tap('#anchorBoat');
+   await p.waitForSelector('#trade:not([hidden])',{state:'attached'});await tap('#anchorBoat');
    await p.waitForSelector('#mooring');
    const start=await save();assert(start.charts.hau.fuel<100);
    assert((await p.locator('#mooring').boundingBox()).height<360);await photo('stop');await tap('#castLine');

@@ -157,7 +157,7 @@ export function createEffects(scene){
  function wake(dt,p,racer,fx){
    if(p.v<1||p.wreck||!dt)return;
    const speed=min(1,p.v/24),yaw=racer.rotation.y,sy=sin(yaw),cy=cos(yaw);
-   const slide=min(1,abs(p.slip||0)*3+abs(p.vel)*.045);
+   const slide=min(1,(p.skid||0)*.55+abs(p.slip||0)*3+abs(p.vel)*.045);
    const slam=min(1,p.ride?.slam||0),chop=min(1,p.ride?.chop||0);
    // The steering tail swings the prop plume independently of the hull.
    const angle=yaw+(racer.userData.tail?.rotation.y||0),tx=sin(angle),tz=cos(angle);

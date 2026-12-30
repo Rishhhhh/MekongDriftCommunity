@@ -31,6 +31,7 @@ export function helm(canvas,state,rotate,wake,onChange){
    el.addEventListener('pointermove',e=>{
      const c=contacts.get(e.pointerId);if(!c)return;
      if(state()==='shop'){rotate((e.clientX-c.x)*.013);c.x=e.clientX;return}
+     if(el!==canvas)return; // Both steering buttons sit under the left thumb.
      const dx=e.clientX-canvas.clientWidth/2;
      if(Math.abs(dx)>12&&Math.sign(dx)!==c.dir){c.dir=-c.dir;c.stamp=++last;draw()}
    });

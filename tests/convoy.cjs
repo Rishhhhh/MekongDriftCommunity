@@ -41,9 +41,10 @@ const shot=(p,name)=>p.screenshot({path:'.local/evidence/convoy/'+name+'.jpg'});
    console.log(id,await both(p=>p.textContent('#crewBadge')));
    for(const p of pages)assert((await p.textContent('#crewBadge')).includes('/250'));
  }
+ await both(p=>p.click("#extras"));
  for(const p of pages)assert(await p.evaluate(()=>['#trade','#wave'].every(s=>{
    const el=document.querySelector(s);
-   return el.hidden||document.querySelector('#message').getBoundingClientRect().bottom<=el.getBoundingClientRect().top;
+   return !el.getClientRects().length||document.querySelector('#message').getBoundingClientRect().bottom<=el.getBoundingClientRect().top;
  })));
  await shot(g,'thailand');assert.deepEqual(errors,[]);console.log('PASS shared weather and crossing');
  }finally{await b.close()}

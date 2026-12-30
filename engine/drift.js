@@ -1,3 +1,4 @@
+import {governor} from './adaptive.js';
 import {crewLink} from './crew.js';
 import {readLanguage,phrase} from './languages.js';
 import {weather,rescuePoint,rescueStep,homes} from './life.js';
@@ -30,6 +31,7 @@ import {helm} from './controls.js';
 import {client} from './race-net.js';
 import {collect,earned,goals,nextMission,rank} from './journey.js';
 import {nextGate,levelGoal,courses,makeCourse,hulls,engines,step,pilot,simulate,vessel} from './course.js';
+import {pedals} from './pedals.js';
 import {challenge,invite,logTurn} from './ghost.js';
 import {river} from './river.js';
 
@@ -85,7 +87,7 @@ sun.position.set(3.43,4,-8);scene.add(sun,fill,ambient);
 cam.layers.enable(1);
 const water=river(renderer,scene,cam);
 const drawLoot=collectibles(scene),drawRocks=obstacles(scene),drawFalls=waterfalls(scene);
-let cap=1.65,dirty=true;
+let adapt=governor(),cap=1.65,dirty=true;
 function resize(){
  dirty=true;
  const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
@@ -197,7 +199,8 @@ function mount(){
  reset();
 }
 function reset(){
- player=pilot(course,build());tick=0;acc=0;clearInputs();copy.visible=false;
+ lineOut=0;hauling=false;crewAtPier=false;
+ player=pilot(course,build());tick=0;acc=0;clearInputs();power.reset();copy.visible=false;
  write('#notice','');write('#viewName','');write('#standings','');
 }
 const ladderCache=new Map(),pendingBoards=new Map();
@@ -354,11 +357,15 @@ function apply(){
  write('#presetHint',[t('Fewer effects for slower phones.','Giảm hiệu ứng cho máy cấu hình thấp.'),t('Water reflections with gentler motion.','Mặt nước phản chiếu, chuyển động dịu hơn.'),t('Full lighting and spray. Uses more battery.','Ánh sáng và bọt nước tối đa. Tốn pin hơn.')][save.quality]);
  fx=preset(save.quality);persist();resize();
 }
-[...$('#presets').children].forEach((b,i)=>b.onclick=()=>{cap=1.65;save.quality=i;apply()});
+[...$('#presets').children].forEach((b,i)=>b.onclick=()=>{adapt=governor();cap=1.65;save.quality=i;apply()});
 const ride=suspension();
 const sound=motorSound(),camRig=rig(cam,reduced),effects=createEffects(scene);
 const steering=helm(canvas,()=>mode,dx=>orbit+=dx,sound.wake,()=>{if(phase==='online')net.kick()});
 const clearInputs=steering.clear;
+let lineOut=0,hauling=false,crewAtPier=false;
+const canDrive=()=>!lineOut&&!hauling&&!$('#pedals').hidden;
+const power=pedals(canDrive,()=>{if(phase==='online'&&canDrive())net.kick()},language);
+function drive(){return power.encode(steering.input())}
 $('#sound').onclick=()=>$('#sound').setAttribute('aria-pressed',sound.toggle());
 let shot=shots[save.camera]?save.camera:0,shotTimer;
 $('#camera').onclick=()=>{
@@ -366,7 +373,19 @@ $('#camera').onclick=()=>{
  write('#viewName',shots[shot]);clearTimeout(shotTimer);
  shotTimer=setTimeout(()=>write('#viewName',''),1450);
 };
+const extras=$('#extras');
+extras.setAttribute('aria-label',({en:'More',vi:'Thêm',km:'ផ្សេងទៀត',lo:'ເພີ່ມ',th:'เพิ่มเติม'})[language]);
+function fold(open=false){
+ extras.setAttribute('aria-expanded',String(open));
+ document.body.classList.toggle('moreTools',open);
+}
+extras.onclick=()=>fold(!document.body.classList.contains('moreTools'));
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('#extras,#wave,#trade,#sound,#fx,#settings'))fold();
+});
+for(const id of ['#wave','#trade','#sound','#fx'])$(id).addEventListener('click',()=>fold());
 function setMode(s){
+ fold();
  if(s==='done')together.leave();
  if(mode==='moored'&&s!=='moored'){stopover.close();shot=shots[save.camera]?save.camera:0}
  show('#anchorBoat',false);
@@ -376,6 +395,7 @@ function setMode(s){
  mode=s;document.body.dataset.mode=mode;
  const racing=s==='run'||s==='count';
  for(const id of ['#hud','#racing','#pause'])show(id,racing);
+ show('#pedals',(phase!=='online'||room?.driveVersion===3)&&racing&&!film&&phase!=='film'&&phase!=='lesson'&&!course.legacy);
  show('#camera',racing);show('#lobby',s==='lobby');
  show('#tripTools',course.tour&&s==='pause');
  show('#end',s==='pause'&&course.id==='endless');
@@ -450,17 +470,41 @@ const stopover=mooring({
  t,save,scene,checkpoint:()=>atlas.mark(course,player),
  repaint:()=>{boat();return racer},
  openMap:()=>atlas.open(),
- resume:()=>{player.v=3;setMode('run');sound.wake();hud()}
+ resume:()=>{
+   if(hauling)return;
+   hauling=true;clearInputs();power.reset();
+   setMode('run');sound.wake();hud();
+ }
 });
-function anchor(){
- if(mode!=='run'||!cruising(course)||player.wreck)return;
+function anchor(openCrew=false){
+ if(mode!=='run'||!cruising(course)||player.wreck||lineOut||hauling)return;
+ crewAtPier=openCrew===true;
+ lineOut=.001;
+ clearInputs();power.reset();
+}
+function secure(){
+ lineOut=1;
  player.steer=player.helm=player.rate=player.vel=player.v=player.pitch=player.roll=player.heave=0;
  player.yaw=-atan(course.slope(player.d));
  player.boost=player.flash=acc=0;player.impact=null;
  shot=0;setMode('moored');sound.silence();
  stopover.open(course,player,racer);
+ if(crewAtPier)together.open(course,player);
+ crewAtPier=false;
 }
-$('#anchorBoat').onclick=anchor;
+$('#anchorBoat').onclick=()=>anchor();
+const rope=new T.Mesh(new T.CylinderGeometry(.024,.024,1,6),new T.MeshLambertMaterial({color:0xefcb89}));
+rope.visible=false;scene.add(rope);
+const upAxis=new T.Vector3(0,1,0),drop=new T.Vector3();
+function rigAnchor(){
+ rope.visible=lineOut>0 && (mode==='run'||mode==='moored');
+ if(!rope.visible)return;
+ rope.position.set(.66,.51,-1.45).applyQuaternion(racer.quaternion).add(racer.position);
+ drop.set(1.25,-1.08,-.65).applyAxisAngle(upAxis,racer.rotation.y).multiplyScalar(lineOut);
+ rope.position.addScaledVector(drop,.5);
+ rope.scale.y=drop.length();
+ rope.quaternion.setFromUnitVectors(upAxis,drop.normalize());
+}
 radio.bind(lang);
 $('#explore').lastChild.textContent=t('Explore','Khám phá');
 $('#explore').onclick=()=>{settings(false);atlas.open()};
@@ -531,7 +575,7 @@ function pause(){
      course.slalom?t('Finish first and clear 60% in time. Win every stage in a country for its trophy.','Về nhất và qua 60% cổng đúng giờ. Thắng mọi chặng trong một nước để nhận cúp.') : t('Reach a new stop for 20 credits. Tap the speed to change pace.','Đến điểm mới để nhận 20 xu. Chạm vào tốc độ để điều chỉnh.')+'\n'+atlas.count(course.river)+' / '+course.stops.length+t(' places',' địa điểm'),'Resume');return
  }
  if(phase==='online'){dialog('pause','Online · clock running','Leave the race?','Your boat will coast while the race continues. Returning to the dock gives up your seat.','Keep racing');return}
- dialog('pause',course.name,'Paused','Steer with A / D, ← / → or hold either side. The throttle is automatic. Fill the drift bar, slide through flags, then straighten up. Chain three gates for a boost. Hits cost points and damage the hull.','Resume');
+ dialog('pause',course.name,'Paused','Steer with A / D, ← / → or hold either side. Brake to stop, Go to resume. Slow and Fast change speed. Fill the drift bar, slide through flags, then straighten up. Chain three gates for a boost. Hits cost points and damage the hull.','Resume');
  if(!course.legacy&&!course.v2&&!course.v3)$('#info').append(t(' Gold coins earn 25 points and 1 credit. Blue arrows give a boost.',' Mỗi đồng vàng được 25 điểm và 1 xu. Mũi tên xanh giúp tăng tốc.'));
 }
 const quantity=(n,unit)=>n+' '+unit+(n===1?'':'s');
@@ -672,7 +716,9 @@ function hud(){
    if(cruising(course)){
      const fuel=Math.ceil(course.fuel);
      $('#anchorBoat').classList.toggle('low',fuel<20);
-     write('#anchorText',t('Anchor','Thả neo')+' · '+(fuel?fuel+'%':t('Reserve','Dự phòng')));
+     $('#anchorBoat').disabled=!!lineOut;
+     write('#anchorText',lineOut?Math.round(100*lineOut)+'%':fuel+'%');
+     $('#anchorBoat').setAttribute('aria-label',t('Anchor','Thả neo')+' · '+fuel+'%');
    }
    const market=course.rapids?null:course.marketStop;
    show('#trade',mode==='run'&&!!market&&course.river.id!=='draft'&&!save.trades?.includes(course.river.id+'/'+market.name));
@@ -681,7 +727,7 @@ function hud(){
    const job=course.job;
    const m=course.rescue;
    if(m&&!job.complete)write('#guide',m.missed?L('missed'):m.picked?L('aboard')+' → '+job.name:L('pickup')+' · '+Math.ceil(max(0,m.d-p.d))+' m '+(m.x-p.x>4?'▶':m.x-p.x< -4?'◀':''));
-   else write('#guide',p.arrival&&p.time<3?p.arrival:job&&!job.complete?job.task+' → '+job.name+(course.festival?t(' · No hits',' · Không va chạm'):''):p.time<5?t('Pause to turn back or change speed','Tạm dừng để quay lại hoặc đổi tốc độ'):t('Next · ','Sắp đến · ')+next.name+'  /  '+Math.ceil(max(0,next.d-p.d))+' m');
+   else write('#guide',p.arrival&&p.time<3?p.arrival:job&&!job.complete?job.task+' → '+job.name+(course.festival?t(' · No hits',' · Không va chạm'):''):p.time<5?t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp'):t('Next · ','Sắp đến · ')+next.name+'  /  '+Math.ceil(max(0,next.d-p.d))+' m');
    if(course.slalom){
      const race=course.slalom;
      write('#guide',p.arrival&&p.time<3?p.arrival:t('Stage ','Chặng ')+race.level+' · '+race.clears+'/'+Math.ceil(race.gates.length*.6)+' ⚑ · '+Math.max(0,Math.ceil(race.par-p.time))+'s');
@@ -712,7 +758,7 @@ function hud(){
  const err=g?g.x-p.x-.77*(course.center(g.d)-course.center(p.d))
     -p.vel/hulls[p.build.hull].grip-.125*p.steer*hulls[p.build.hull].turn
     -p.current*min(.48,(g.d-p.d)/max(p.v,12)):0;
- write('#guide',p.done?'Waiting for other pilots':mode==='count'||p.time<2?(matchMedia('(pointer:coarse)').matches?t('Auto throttle · Hold left or right','Tự tăng tốc · Giữ bên trái hoặc phải'):t('Auto throttle · Steer with A / D or ← / →','Tự tăng tốc · Lái bằng A / D hoặc ← / →')):p.wreck?'Relaunching…':(err<-2?'◀  Left':err>2?'Right  ▶':'◆  On line')+(phase==='second'?'   /   Beat '+first.points:''));
+ write('#guide',p.done?'Waiting for other pilots':mode==='count'||p.time<2?(matchMedia('(pointer:coarse)').matches?t('Auto throttle · Hold left or right','Tự tăng tốc · Giữ bên trái hoặc phải'):t('A / D steer · Space brake · W go · X slow','A / D lái · Space phanh · W đi · X chậm')):p.wreck?'Relaunching…':(err<-2?'◀  Left':err>2?'Right  ▶':'◆  On line')+(phase==='second'?'   /   Beat '+first.points:''));
  const goal=free?levelGoal(p.level):null;
  const objective=free?p.marks+'/'+goal.gates+' gates'+(goal.drifts?'  ·  '+p.slides+'/'+goal.drifts+' drifts':'')+'   +'+goal.bonus:
    !online&&phase==='solo'&&earned(save,course)!==7?'★  '+nextMission(save,course,p):'';
@@ -838,9 +884,10 @@ function draw(dt){
  if(!view&&phase==='online'){racer.position.x+=adjustX;racer.position.z-=adjustD}
  if(view)racer.rotation.set(.007,shopView&&driverView?2.78+orbit:-angle+2.08+(shopView?orbit:0),.012*sin(t*2),'YXZ');
  else racer.rotation.set(p.pitch+p.ride.pitch+(course.rapids?.pitch||0),p.yaw,p.roll+p.ride.roll,'YXZ');
- racer.userData.tail.rotation.y=steer*.25;
+ racer.userData.tail.rotation.y=steer*(.25+.20*(p.skid||0));
  racer.userData.pose?.(steer,p.roll,p.ride.slam,t,v);
  racer.userData.portrait?.(shopView&&driverView);
+ rigAnchor();
  if(mode==='moored'){
    const clock=together.clock(course);
    if(clock!==undefined)weather(course,p,clock);
@@ -908,7 +955,7 @@ function draw(dt){
 // Shared-clock race. The local simulation hides input latency. Only the server
 // can advance a score, declare a finish or accept a rematch.
 let room=null,startClock=0,sampled=0,rtt=0,adjustX=0,adjustD=0,reward=0,board='';
-const rivals=new Map(),net=client(syncRoom,networkError,()=>mode==='run'||mode==='count'?steering.input():0);
+const rivals=new Map(),net=client(syncRoom,networkError,()=>mode==='run'||mode==='count'?drive():0);
 function leaveRoom(){
  net.leave();room=null;reward=0;board='';adjustX=adjustD=0;
  for(const v of rivals.values()){v.userData.tag.remove();removeBoat(v)}
@@ -1001,7 +1048,7 @@ function syncRoom(r,ping){
  startClock=sampled+(r.startAt-r.now)-rtt*.5;
  if(r.phase==='racing'){
    const next={...me,visited:new Set(me.visited.map(i=>course.traffic[i]))};
-   for(let i=0;i<Math.round(min(160,rtt*.5)/1000/step)&&!next.done;i++)simulate(course,next,steering.input());
+   for(let i=0;i<Math.round(min(160,rtt*.5)/1000/step)&&!next.done;i++)simulate(course,next,drive());
    adjustX=T.MathUtils.clamp(player.x+adjustX-next.x,-1.6,1.6);
    adjustD=T.MathUtils.clamp(player.d+adjustD-next.d,-2,2);
    if(next.wreck||next.hits!==player.hits||next.done)adjustX=adjustD=0;
@@ -1048,7 +1095,7 @@ function drawRivals(dt,view,room){
  }
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&room)dock()});
-let last,frames=0,since=0,fps=0,slow=0;
+let last,frames=0,since=0;
 let film=null,filmId=0;
 function offerFilm(id,frag){
  show(id,!!frag);
@@ -1204,8 +1251,12 @@ function frame(now){
    if(dirty){dirty=false;draw(0);sound.silence()}
    frames=since=0;requestAnimationFrame(frame);return;
  }
- if(film)playFrame(dt);else if(mode==='run'){
-   acc+=dt*(phase==='lesson'&&player.d>=34?.24:1);const input=steering.input();
+ if(film)playFrame(dt);else if(mode==='run'&&hauling){
+   // No movement, acceleration or fuel use until the rope is clear.
+   lineOut=max(0,lineOut-dt/.48);
+   if(!lineOut){hauling=false;clearInputs()}
+ }else if(mode==='run'){
+   acc+=dt*(phase==='lesson'&&player.d>=34?.24:1);const input=lineOut?9:drive();
    while(acc>=step&&!player.done){
      if(phase==='lesson'){
        if(!lessonStep(input)){acc=0;break}
@@ -1223,22 +1274,29 @@ function frame(now){
      acc-=step;tick++;
      if(phase==='first'&&tick%4===0)record.push({x:player.x,d:player.d,steer:player.steer,yaw:player.yaw,roll:player.roll,wreck:player.wreck});
    }
+   if(lineOut&&!player.done){
+     lineOut=min(1,lineOut+dt/.6);
+     if(player.wreck){lineOut=0;crewAtPier=false}
+     else if(lineOut===1&&player.v===0)secure();
+   }
    if(player.done&&phase!=='online')finish();
  }
  if(!film&&(mode==='count'||mode==='run'))hud();
  // The still frame stays on screen beneath the menu. Never throttle an
  // active room, even while a player has the leave dialog open.
  const still=mode==='pass'||mode==='done'||(mode==='pause'&&phase!=='online');
- if(still&&!dirty){since=frames=0;requestAnimationFrame(frame);return}
+ if(still&&!dirty){adapt(0,0,false);since=frames=0;requestAnimationFrame(frame);return}
  dirty=false;draw(dt);if(film&&!film.live)clips.draw(player,translate(course.name,lang));
  if(!since)since=now;
  frames++;
  if(now-since>=950){
-   fps=Math.round(1000*frames/(now-since));frames=0;since=now;
-   // Ease mirror load before reducing the whole scene. Preserve sharp UI.
-   slow=fps<52&&!document.hidden&&mode==='run'?slow+1:0;
-   fx.economy=slow>=2||fx.economy&&fps<58;
-   if(slow>=4&&renderer.getPixelRatio()>.85){cap=max(.8,renderer.getPixelRatio()*.82);resize();slow=0}
+   const fps=1000*frames/(now-since);
+   const sample=adapt(fps,renderer.getPixelRatio(),mode==='run'&&!document.hidden&&now-since<1500);
+   frames=0;since=now;
+   if(sample){
+     fx.economy=sample.mirrors;
+     if(sample.cap!==undefined&&sample.cap!==cap){cap=sample.cap;resize()}
+   }
  }
  requestAnimationFrame(frame);
 }
