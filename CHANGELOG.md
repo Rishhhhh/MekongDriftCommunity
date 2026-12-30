@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Brake to a stop, tap Go to resume, or alternate Slow and Fast. Keyboard controls are Space, W and X. The community referee and replay decoder now accept the same drive controls.
+
 - Added a contributor release checklist and automated candidate preparation. Production remains a separate SFE decision.
 
 ## 0.1.0-alpha.1 · 2026-12-30 · Community prerelease
