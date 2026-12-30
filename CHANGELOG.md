@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Hold Brake and the right arrow to drift. Slide your steering thumb inward to turn left, then back to turn right. A teal Drift indicator confirms the turn.
+- On phones, Comfort spends less time on distant foliage, water reflections and dashboard redraws. The steering, physics and multiplayer update rate stay the same.
+
 - Steer at either screen edge. Tap Brake to stop, hold for stronger braking or steer while holding to slide. Go resumes propulsion. In free roam, lower the anchor beside the chart and raise it from the pier.
 - Crew partners share a finish deadline. A short receipt protects the last update if a partner leaves immediately.
 - Open … for sound, graphics and nearby interactions.
