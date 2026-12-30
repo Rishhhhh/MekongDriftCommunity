@@ -1,23 +1,40 @@
+<div align="center">
+
 # MekongDrift　/　Bến sông
 
-**[Play now](https://starkfiber.my/mekongdrift)　·　[River Passport](https://starkfiber.my/mekongdrift/world)　·　[Contribute](CONTRIBUTING.md)　·　[Find a first task](https://github.com/starkfiber/MekongDriftCommunity/issues)**
+**Long-tail racing on the Mekong　·　Đua vỏ lãi trên sông**
 
-## Community alpha　•　Cùng xây thế giới sông nước
+[**PLAY NOW**](https://starkfiber.my/mekongdrift)　 /　 [RIVER PASSPORT](https://starkfiber.my/mekongdrift/world)　 /　 [GET THE ALPHA](https://github.com/starkfiber/MekongDriftCommunity/releases/tag/v0.1.0-alpha.1)
 
-**[Adopt one of 24 routes](RIVERS.md)**　·　**[Share your boat](https://github.com/starkfiber/MekongDriftCommunity/issues/new?title=%5BBoat%5D%20&body=Design%20name%2C%20original%20boat%20JSON%2C%20test%20ride%20and%20credits%3A)**　·　**[Meet the crew](https://github.com/starkfiber/MekongDriftCommunity/discussions)**
+[![Four boats racing past the lanterns](media/local-four-pilot0.jpg)](https://starkfiber.my/mekongdrift)
 
-Choose a stretch you know. A ferry landing, a better place name or a bend that feels wrong is enough for a first contribution. Follow the route links to play online. Use the local checkout below for the new boatyard and moderation tools.
+**24 river sections　 /　 4 countries　 /　 5 languages　 /　 1 shared river**
 
-![A shared ride across the river border](media/border.jpg)
+</div>
 
-**Bạn biết một khúc sông mà chúng tôi chưa vẽ đúng?** Hãy kể về bến phà, hàng quán hay khúc cua ấy. Cho biết bạn đi xuôi hay ngược dòng và nhìn thấy gì ở mỗi bên bờ. Chúng tôi nhận góp ý bằng tiếng Việt và tiếng Anh.
+## Meet at Cần Thơ
 
-Start on the Hậu at Cần Thơ. Take a tight line through the flags or drop anchor, fish and trade. Invite a second boat and try to stay within 45 metres for a 250-metre run together. The weather clock follows your crew across crossings.
+Pick the same pier and direction as a friend. Cast off, drop anchor and open **Crew**. One pilot creates a code. The other joins. Keep your bows within 45 metres for a 250-metre run together. When the sky turns grey, watch the wake of the boat ahead.
 
-| Việt Nam → Cambodia | Laos → Thailand |
-|---|---|
-| Start with a ferry landing on the Hậu. Follow the Bassac towards Phnom Penh. | Find the islands, take a transfer around the falls and explore the Mun. |
-| ![Houseboat cabin](media/cabin1280.jpg) | ![On the Mun](media/thailand.jpg) |
+**Rủ một người bạn cùng lái.** Chọn cùng bến, cùng hướng rồi thả neo để lập đội. Giữ khoảng cách trong vòng 45 mét và cùng nhau đi hết 250 mét.
+
+![The journey from Việt Nam through Cambodia and Laos to Thailand, a schematic route](media/rivers.svg)
+
+| Race at dusk | Wait out the rain | Call it home |
+|:---:|:---:|:---:|
+| ![Race replay](media/replay.jpg) | ![River weather](media/weather-20.jpg) | ![Houseboat](media/cabin1280.jpg) |
+| [Watch gameplay](media/example.mp4) | [Explore the rivers](https://starkfiber.my/mekongdrift/world) | [Build a boat](https://github.com/starkfiber/MekongDriftCommunity/releases/tag/v0.1.0-alpha.1) |
+
+## Build your stretch of the river
+
+**Bạn biết một khúc sông mà chúng tôi chưa vẽ đúng?** Kể cho chúng tôi nghe về chuyến phà, hàng quán hoặc khúc cua ấy. Chỉ cần hai địa danh gần nhất và hướng nhìn từ thuyền.
+
+- **River stewards** · [Find your section](https://github.com/starkfiber/MekongDriftCommunity/blob/v0.1.0-alpha.1/RIVERS.md) and sketch a landing from both directions.
+- **Boat builders** · [Download the alpha](https://github.com/starkfiber/MekongDriftCommunity/releases/tag/v0.1.0-alpha.1) for hull profiles, bow height, trim and paint. The instructions below use the alpha tag.
+- **Pilots** · [Report a handling issue](https://github.com/starkfiber/MekongDriftCommunity/issues/new?template=playtest.md) with a route, device and a short clip.
+- **Developers** · [Pick a first task](https://github.com/starkfiber/MekongDriftCommunity/issues) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Release process](RELEASE.md)
+
+![Two pilots crossing into the Bassac](media/border.jpg)
 
 ### Your first crossing
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 146">
+<rect width="1040" height="146" rx="18" fill="#062b2c"/>
+<g fill="none" stroke-linecap="round">
+<path d="M-20 115C144 135 140 55 297 83S450 143 555 98 680 51 768 82 901 129 1060 61" stroke="#124e50" stroke-width="38"/>
+<path d="M-20 115C144 135 140 55 297 83S450 143 555 98 680 51 768 82 901 129 1060 61" stroke="#6ee6c6" stroke-width="3" stroke-dasharray="6 8"/></g>
+<g fill="#ffbd4a" stroke="#062b2c" stroke-width="5"><circle cx="115" cy="99" r="11"/><circle cx="373" cy="99" r="11"/><circle cx="635" cy="72" r="11"/><circle cx="887" cy="105" r="11"/></g>
+<g font-family="system-ui,sans-serif" font-size="21" font-weight="700" fill="#fff7df" text-anchor="middle"><text x="115" y="43">Cần Thơ</text><text x="373" y="43">Phnom Penh</text><text x="635" y="43">Si Phan Don</text><text x="887" y="43">Mun River</text></g></svg>
