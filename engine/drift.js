@@ -199,6 +199,7 @@ function mount(){
  reset();
 }
 function reset(){
+ lineOut=0;hauling=false;crewAtPier=false;
  player=pilot(course,build());tick=0;acc=0;clearInputs();power.reset();copy.visible=false;
  write('#notice','');write('#viewName','');write('#standings','');
 }
@@ -361,7 +362,8 @@ const ride=suspension();
 const sound=motorSound(),camRig=rig(cam,reduced),effects=createEffects(scene);
 const steering=helm(canvas,()=>mode,dx=>orbit+=dx,sound.wake,()=>{if(phase==='online')net.kick()});
 const clearInputs=steering.clear;
-const canDrive=()=>!$('#pedals').hidden;
+let lineOut=0,hauling=false,crewAtPier=false;
+const canDrive=()=>!lineOut&&!hauling&&!$('#pedals').hidden;
 const power=pedals(canDrive,()=>{if(phase==='online'&&canDrive())net.kick()},language);
 function drive(){return power.encode(steering.input())}
 $('#sound').onclick=()=>$('#sound').setAttribute('aria-pressed',sound.toggle());
@@ -393,7 +395,7 @@ function setMode(s){
  mode=s;document.body.dataset.mode=mode;
  const racing=s==='run'||s==='count';
  for(const id of ['#hud','#racing','#pause'])show(id,racing);
- show('#pedals',(phase!=='online'||room?.driveVersion===2)&&racing&&!film&&phase!=='film'&&phase!=='lesson'&&!course.legacy);
+ show('#pedals',(phase!=='online'||room?.driveVersion===3)&&racing&&!film&&phase!=='film'&&phase!=='lesson'&&!course.legacy);
  show('#camera',racing);show('#lobby',s==='lobby');
  show('#tripTools',course.tour&&s==='pause');
  show('#end',s==='pause'&&course.id==='endless');
@@ -468,17 +470,41 @@ const stopover=mooring({
  t,save,scene,checkpoint:()=>atlas.mark(course,player),
  repaint:()=>{boat();return racer},
  openMap:()=>atlas.open(),
- resume:()=>{player.v=3;setMode('run');sound.wake();hud()}
+ resume:()=>{
+   if(hauling)return;
+   hauling=true;clearInputs();power.reset();
+   setMode('run');sound.wake();hud();
+ }
 });
-function anchor(){
- if(mode!=='run'||!cruising(course)||player.wreck)return;
+function anchor(openCrew=false){
+ if(mode!=='run'||!cruising(course)||player.wreck||lineOut||hauling)return;
+ crewAtPier=openCrew===true;
+ lineOut=.001;
+ clearInputs();power.reset();
+}
+function secure(){
+ lineOut=1;
  player.steer=player.helm=player.rate=player.vel=player.v=player.pitch=player.roll=player.heave=0;
  player.yaw=-atan(course.slope(player.d));
  player.boost=player.flash=acc=0;player.impact=null;
  shot=0;setMode('moored');sound.silence();
  stopover.open(course,player,racer);
+ if(crewAtPier)together.open(course,player);
+ crewAtPier=false;
 }
-$('#anchorBoat').onclick=anchor;
+$('#anchorBoat').onclick=()=>anchor();
+const rope=new T.Mesh(new T.CylinderGeometry(.024,.024,1,6),new T.MeshLambertMaterial({color:0xefcb89}));
+rope.visible=false;scene.add(rope);
+const upAxis=new T.Vector3(0,1,0),drop=new T.Vector3();
+function rigAnchor(){
+ rope.visible=lineOut>0 && (mode==='run'||mode==='moored');
+ if(!rope.visible)return;
+ rope.position.set(.66,.51,-1.45).applyQuaternion(racer.quaternion).add(racer.position);
+ drop.set(1.25,-1.08,-.65).applyAxisAngle(upAxis,racer.rotation.y).multiplyScalar(lineOut);
+ rope.position.addScaledVector(drop,.5);
+ rope.scale.y=drop.length();
+ rope.quaternion.setFromUnitVectors(upAxis,drop.normalize());
+}
 radio.bind(lang);
 $('#explore').lastChild.textContent=t('Explore','Khám phá');
 $('#explore').onclick=()=>{settings(false);atlas.open()};
@@ -690,7 +716,9 @@ function hud(){
    if(cruising(course)){
      const fuel=Math.ceil(course.fuel);
      $('#anchorBoat').classList.toggle('low',fuel<20);
-     write('#anchorText',t('Anchor','Thả neo')+' · '+(fuel?fuel+'%':t('Reserve','Dự phòng')));
+     $('#anchorBoat').disabled=!!lineOut;
+     write('#anchorText',lineOut?Math.round(100*lineOut)+'%':fuel+'%');
+     $('#anchorBoat').setAttribute('aria-label',t('Anchor','Thả neo')+' · '+fuel+'%');
    }
    const market=course.rapids?null:course.marketStop;
    show('#trade',mode==='run'&&!!market&&course.river.id!=='draft'&&!save.trades?.includes(course.river.id+'/'+market.name));
@@ -856,9 +884,10 @@ function draw(dt){
  if(!view&&phase==='online'){racer.position.x+=adjustX;racer.position.z-=adjustD}
  if(view)racer.rotation.set(.007,shopView&&driverView?2.78+orbit:-angle+2.08+(shopView?orbit:0),.012*sin(t*2),'YXZ');
  else racer.rotation.set(p.pitch+p.ride.pitch+(course.rapids?.pitch||0),p.yaw,p.roll+p.ride.roll,'YXZ');
- racer.userData.tail.rotation.y=steer*.25;
+ racer.userData.tail.rotation.y=steer*(.25+.20*(p.skid||0));
  racer.userData.pose?.(steer,p.roll,p.ride.slam,t,v);
  racer.userData.portrait?.(shopView&&driverView);
+ rigAnchor();
  if(mode==='moored'){
    const clock=together.clock(course);
    if(clock!==undefined)weather(course,p,clock);
@@ -1222,8 +1251,12 @@ function frame(now){
    if(dirty){dirty=false;draw(0);sound.silence()}
    frames=since=0;requestAnimationFrame(frame);return;
  }
- if(film)playFrame(dt);else if(mode==='run'){
-   acc+=dt*(phase==='lesson'&&player.d>=34?.24:1);const input=drive();
+ if(film)playFrame(dt);else if(mode==='run'&&hauling){
+   // No movement, acceleration or fuel use until the rope is clear.
+   lineOut=max(0,lineOut-dt/.48);
+   if(!lineOut){hauling=false;clearInputs()}
+ }else if(mode==='run'){
+   acc+=dt*(phase==='lesson'&&player.d>=34?.24:1);const input=lineOut?9:drive();
    while(acc>=step&&!player.done){
      if(phase==='lesson'){
        if(!lessonStep(input)){acc=0;break}
@@ -1240,6 +1273,11 @@ function frame(now){
      }
      acc-=step;tick++;
      if(phase==='first'&&tick%4===0)record.push({x:player.x,d:player.d,steer:player.steer,yaw:player.yaw,roll:player.roll,wreck:player.wreck});
+   }
+   if(lineOut&&!player.done){
+     lineOut=min(1,lineOut+dt/.6);
+     if(player.wreck){lineOut=0;crewAtPier=false}
+     else if(lineOut===1&&player.v===0)secure();
    }
    if(player.done&&phase!=='online')finish();
  }

@@ -41,7 +41,7 @@ export function challenge(hash){
    let code=a[i];
    if(code&128){if(++i===a.length||a[i]>31||!a[i])return;code=(code&127)|(a[i]<<7)}
    const input=(code&(v===5?15:3))-1,n=(code>>(v===5?4:2))+1;
-   if(input>(v===5?7:1)||tick+n>limit)return;
+   if(input>(v===5?10:1)||tick+n>limit)return;
    turns.push({input,n});for(let j=0;j<n;j++){
      if(p.done)return;
      simulate(course,p,input);

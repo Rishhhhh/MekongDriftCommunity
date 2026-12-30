@@ -427,7 +427,7 @@ export function river(renderer,scene,cam){
    cam.updateMatrixWorld();renderer.getDrawingBufferSize(size);
    // Reuse the projected texture and its matching matrix between mirror passes.
    if(fx.reflect&&(mirrorTime<0||dt===0||shot!==lastMirrorShot||
-      time-mirrorTime>=(fx.economy||!live?1/31:1/65))){
+      time-mirrorTime>=(fx.economy?1/23:!live?1/31:1/65))){
      mirrorTime=time;lastMirrorShot=shot;
      // Bound the reflected pixel budget on tall phones too.
      const w=Math.max(1,Math.min(fx.rich?704:544,Math.round(size.x*.52),Math.floor(Math.sqrt((fx.rich?320000:152000)*cam.aspect))));

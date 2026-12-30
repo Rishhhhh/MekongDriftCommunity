@@ -26,7 +26,7 @@ export function mooring({t,save,scene,checkpoint,repaint,resume,openCrew,openMap
  <button id="marketOpen" hidden></button>
  <div id="shades" hidden></div>
  <output id="pierNews" aria-live="polite"></output>
- <button id="weigh" class="gold">${t('Set sail','Đi tiếp')} →</button>`;
+ <button id="weigh" class="gold">${t('Raise anchor','Nhổ neo')} →</button>`;
  document.body.append(panel);
  const $=s=>panel.querySelector(s);
  let c,p,boat,rod;

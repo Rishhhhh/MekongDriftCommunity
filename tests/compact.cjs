@@ -13,6 +13,8 @@ const assert=require('node:assert/strict');
    const moving=()=>p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>15);
    await moving();
    const box=await p.locator('#right').boundingBox();
+   assert(box.x>width*.7);
+   assert((await p.locator('#left').boundingBox()).x<width*.2);
    const x=box.x+box.width/2,y=box.y+box.height/2;
    await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+3,y);
    assert(await p.locator('#right.on').count());

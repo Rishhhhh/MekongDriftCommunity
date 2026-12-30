@@ -60,7 +60,7 @@ export function crewLink({scene,t,notify,onAnchor}){
  q('#crewJoin').textContent=text('Join','Tham gia','ចូលរួម','ເຂົ້າຮ່ວມ','เข้าร่วม');
  q('#crewLeave').textContent=text('Leave crew','Rời đội','ចាកចេញពីក្រុម','ອອກຈາກທີມ','ออกจากทีม');
  q('#crewClose').textContent=text('Close','Đóng','បិទ','ປິດ','ปิด');
- let offset;
+ let offset,finishTimer,finishing=false,nearFinish=false;
  let course,player,seat,peer,ship,timer,epoch=0,failures=0,received=0,busy=false;
  function display(message){
    q('#crewSetup').hidden=!!seat;q('#crewLeave').hidden=!seat;
@@ -71,14 +71,14 @@ export function crewLink({scene,t,notify,onAnchor}){
    q('#crewJoin').disabled=q('#crewHost').disabled=busy;
  }
  function leave(){
-   epoch++;clearTimeout(timer);
+   epoch++;clearTimeout(timer);clearTimeout(finishTimer);finishing=nearFinish=false;
    if(seat)release(seat);
    offset=undefined;seat=peer=course=player=null;busy=false;failures=0;
    if(ship)ship.visible=false;
    dialog.close();badge.hidden=true;
  }
  function schedule(){
-   timer=setTimeout(()=>exchange('sync'),document.hidden?1800:failures?800:peer?190:600);
+   timer=setTimeout(()=>exchange('sync'),document.hidden?1800:failures?800:nearFinish?105:peer?190:600);
  }
  async function exchange(op){
    if(busy||!course||(op==='sync'&&!seat))return;
@@ -96,8 +96,12 @@ export function crewLink({scene,t,notify,onAnchor}){
      if(id!==epoch){if(res.token)release({code:res.code,token:res.token});return}
      if(res.status===429&&seat)throw Error();
      if(res.status!==200){
-       if(seat){leave();notify?.(ended)}
+       if(seat){const result=finishing?'★ '+done+' · 250/250 m':ended;leave();notify?.(result)}
        else{busy=false;display(res.error==='pier'?pier:unavailable)}
+       return;
+     }
+     if(res.ended){
+       leave();notify?.('★ '+done+' · '+res.goal+'/'+res.goal+' m');
        return;
      }
      if(res.token)seat={code:res.code,token:res.token};
@@ -105,15 +109,26 @@ export function crewLink({scene,t,notify,onAnchor}){
      const sample=res.weatherTime-(sent+received)/2000;
      if(offset===undefined||received-sent<400)offset=sample;
      peer=c===course?res.peer:null;failures=0;busy=false;
-     const label=res.progress===res.goal?'★ '+done:res.near?together:regroup+' ≤45 m';
-     display(res.crossing?transfer:peer?label+' · '+res.progress+'/'+res.goal+' m':wait);
+     nearFinish=res.near&&res.progress>=res.goal-12&&res.progress<res.goal;
+     if(res.progress===res.goal){
+       // Both clocks target one server deadline, even with staggered polls.
+       if(!finishing){
+         finishing=true;
+         finishTimer=setTimeout(()=>{
+           if(id===epoch)display('★ '+done+' · '+res.goal+'/'+res.goal+' m');
+         },Math.max(0,(res.finishIn||0)-(received-sent)/2));
+       }
+     }else{
+       const label=res.near?together:regroup+' ≤45 m';
+       display(res.crossing?transfer:peer?label+' · '+res.progress+'/'+res.goal+' m':wait);
+     }
      schedule();
    }catch{
      if(id!==epoch)return;
      busy=false;
      if(!seat){display(unavailable);return}
      if(++failures>=5){leave();notify?.(ended);return}
-     display(text('Reconnecting','Đang kết nối lại','កំពុងភ្ជាប់ឡើងវិញ','ກຳລັງເຊື່ອມຕໍ່ໃໝ່','กำลังเชื่อมต่อใหม่'));
+     if(!finishing)display(text('Reconnecting','Đang kết nối lại','កំពុងភ្ជាប់ឡើងវិញ','ກຳລັງເຊື່ອມຕໍ່ໃໝ່','กำลังเชื่อมต่อใหม่'));
      schedule();
    }
  }
@@ -122,8 +137,7 @@ export function crewLink({scene,t,notify,onAnchor}){
  q('#crewClose').onclick=()=>dialog.close();
  q('#crewLeave').onclick=leave;
  badge.onclick=()=>{
-   onAnchor?.();
-   if(document.body.dataset.mode==='moored')dialog.showModal();
+   onAnchor?.(true);
  };
  dialog.addEventListener('keydown',event=>event.stopPropagation());
  window.addEventListener('pagehide',leave);
@@ -159,7 +173,7 @@ export function crewLink({scene,t,notify,onAnchor}){
    if(!seat)return;
    course=next;player=p;peer=null;
    if(ship)ship.visible=false;
-   display(transfer);
+   if(!finishing)display(transfer);
  }
  function clock(c){
    if(seat&&course===c&&offset!==undefined)return performance.now()/1000+offset;

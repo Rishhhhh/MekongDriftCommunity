@@ -129,7 +129,7 @@ function snapshot(r,me,now,issue=false,watch=false){
    return {...p,id:s.id,name:s.alias.includes(' ')&&s.alias.length>10?s.alias:'Pilot '+(s.id+1),seq:s.seq,input:s.input,ready:s.ready,left:s.left,rematch:s.rematch,
      dnf:s.dnf,rank:order.indexOf(s)+1};
  });
- return {ok:true,status:200,driveVersion:2,public:!!r.public,watch,code:r.code,...(issue?{token:me.token,driverName:me.alias}:{}),you:me.id,host:r.host,
+ return {ok:true,status:200,driveVersion:3,public:!!r.public,watch,code:r.code,...(issue?{token:me.token,driverName:me.alias}:{}),you:me.id,host:r.host,
    course:r.course,round:r.round,phase:r.phase,rev:++r.revision,now,startAt:r.startAt,tick:r.tick,players};
 }
 
@@ -261,7 +261,7 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
    if(!allow(me.rate,now))return limited();
    if(op==='ready'&&typeof payload.ready!=='boolean')return invalid();
    const steering=op==='poll'&&payload.input!==undefined;
-   if(steering&&(!Number.isInteger(payload.input)||payload.input< -1||payload.input>7||!between(payload.seq,Number.MAX_SAFE_INTEGER)))return invalid();
+   if(steering&&(!Number.isInteger(payload.input)||payload.input< -1||payload.input>10||!between(payload.seq,Number.MAX_SAFE_INTEGER)))return invalid();
    if(payload.round!==undefined&&!between(payload.round,1e6))return invalid();
    settle(r,now);
    if(me.left){if(r.host<0)rooms.delete(code);return expired()}

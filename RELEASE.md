@@ -11,6 +11,6 @@ For local review run `sh check.sh` then `PREVIOUS=$(git rev-parse HEAD^) node to
 
 ### Brake compatibility
 
-Run `PORT=8696 node server.mjs` locally, then `node tests/compact.cjs` with Chrome and Playwright available. Repeat with a real phone. Older race servers omit `driveVersion`. In those rooms steering remains available and the two speed buttons stay hidden. Version 2 supports full power, slow and brake. Verify that a delayed input clears steering without releasing a stopped boat.
+Run `PORT=8696 node server.mjs` locally, then `node tests/compact.cjs` with Chrome and Playwright available. Repeat with a real phone. Older race servers omit `driveVersion`. In those rooms steering remains available and the two speed buttons stay hidden. Version 3 supports full power, slow, brake and hard brake. Verify that a delayed input clears steering without releasing a stopped boat.
 
 Keep active matches on their original referee until they finish. Confirm a single scoreboard writer, room routing and rollback before changing traffic. If those guarantees are missing, hold the release. Never restart a running match to introduce the new controls.

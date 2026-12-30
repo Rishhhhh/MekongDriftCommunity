@@ -25,6 +25,8 @@ function position(data){
 }
 export function createCrews(now=()=>performance.now()){
  const pairs=new Map();
+ // Keep only a short-lived receipt for the partner who missed the last poll.
+ const receipts=new Map();
  function snapshot(pair,me,time){
    const other=pair.seats.find(s=>s!==me);
    const crossing=!!other&&other.river!==me.river;
@@ -38,7 +40,10 @@ export function createCrews(now=()=>performance.now()){
      pair.mark=mark;
      pair.near=near;
    }
-   return {status:200,weatherTime:(time-pair.start)/1000,crossing,
+   if(pair.progress===goal){
+     pair.finishAt??=time+330;
+   }
+   return {status:200,finishIn:pair.finishAt?Math.max(0,pair.finishAt-time):undefined,weatherTime:(time-pair.start)/1000,crossing,
      peer:crossing?null:other?.pose,near,progress:Math.floor(pair.progress),goal};
  }
  return data=>{
@@ -49,7 +54,14 @@ export function createCrews(now=()=>performance.now()){
    if(!data||typeof data!=='object')return fail(400,'invalid');
    const {op,code,token,river,sign}=data;
    let pair=pairs.get(code);
-   if(op!=='host'&&!pair)return fail(404,'ended');
+   for(const [key,r] of receipts)if(time>=r.until)receipts.delete(key);
+   if(op!=='host'&&!pair){
+     const receipt=receipts.get(token);
+     if(op==='sync'&&receipt&&receipt.code===code){
+       return {status:200,ended:true,progress:goal,goal};
+     }
+     return fail(404,'ended');
+   }
    if(op==='host'||op==='join'){
      const pose=position(data),length=lengthOf(river);
      if(!pose||!length||![1,-1].includes(sign)||pose.d<0||pose.d>length)return fail(400,'invalid');
@@ -69,7 +81,15 @@ export function createCrews(now=()=>performance.now()){
    }
    const me=pair.seats.find(s=>s.token===token);
    if(!me)return fail(403,'ended');
-   if(op==='leave'){pairs.delete(code);return {status:200}}
+   if(op==='leave'){
+     const peer=pair.seats.find(s=>s!==me);
+     if(pair.progress===goal&&peer){
+       if(receipts.size>=48)receipts.delete(receipts.keys().next().value);
+       receipts.set(peer.token,{code,until:time+10000});
+     }
+     pairs.delete(code);
+     return {status:200};
+   }
    const pose=position(data);
    if(op!=='sync'||!pose||pose.d<0||sign!==pair.sign)return fail(400,'invalid');
    if(time-me.seen<80)return fail(429,'busy');

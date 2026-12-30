@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Steer with your left thumb and control speed with your right. Open … for sound, graphics and nearby interactions.
+- Steer at either screen edge. Tap Brake to stop, hold for stronger braking or steer while holding to slide. Go resumes propulsion. In free roam, lower the anchor beside the chart and raise it from the pier.
+- Crew partners share a finish deadline. A short receipt protects the last update if a partner leaves immediately.
+- Open … for sound, graphics and nearby interactions.
 - Reflections and scene resolution adapt during play. The speedometer stays sharp. A late steering update no longer releases the brake.
 
 - Brake to a stop, tap Go to resume, or alternate Slow and Fast. Keyboard controls are Space, W and X. The community referee and replay decoder now accept the same drive controls.

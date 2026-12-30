@@ -34,7 +34,7 @@ function send(seat,op,extra={}){
 for(const seat of [host,guest])assert(send(seat,'ready',{ready:true}).ok);
 assert(send(host,'start').ok);
 now+=4000;
-assert.equal(send(host,'poll',{input:8,seq:1}).status,400);
+assert.equal(send(host,'poll',{input:11,seq:1}).status,400);
 let state;
 for(let seq=1;seq<=32;seq++){
  now+=200;
@@ -45,8 +45,22 @@ const me=state.players.find(p=>p.id===host.you);
 assert.equal(me.v,0);
 assert(state.players.find(p=>p.id===guest.you).d>me.d);
 console.log('PASS two-seat referee, braking and rejected inputs');
-assert.equal(state.driveVersion,2);
+assert.equal(state.driveVersion,3);
 now+=900;
 const held=send(host,'poll').players.find(p=>p.id===host.you);
 assert.equal(held.v,0);
 assert.equal(held.d,me.d);
+
+// Hold braking must settle sooner than a tap. Countersteer and then release.
+const c=makeCourse(0);
+const tap=pilot(c,build),hard=pilot(c,build),corner=pilot(c,build);
+for(const pilotState of [tap,hard,corner])pilotState.v=21;
+for(let j=0;j<36;j++){
+ simulate(c,tap,6);
+ simulate(c,hard,9);
+ simulate(c,corner,10);
+}
+assert(hard.v<tap.v && corner.skid>.9 && corner.vel>0);
+for(let j=0;j<120;j++)simulate(c,corner,0);
+assert(corner.skid<.01);
+console.log('PASS hold braking, steering load and recovery');
