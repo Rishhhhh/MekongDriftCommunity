@@ -1,6 +1,6 @@
 // Single Node worker. No background timer, cookies, peer identifiers or database.
 // An authenticated request advances the whole room to one shared fixed tick.
-// Only a steering choice is accepted; positions, finish times and scores never
+// Only a steering and throttle choice is accepted; positions, finish times and scores never
 // come from the client. Room codes are invitations, member tokens are private.
 import {createHash,createHmac,randomBytes,randomInt} from 'node:crypto';
 import {makeCourse,pilot,simulate,step} from './course.js';
@@ -261,7 +261,7 @@ export function createRoomService(clock=sessionClock(),store=null,maxRooms=capac
    if(!allow(me.rate,now))return limited();
    if(op==='ready'&&typeof payload.ready!=='boolean')return invalid();
    const steering=op==='poll'&&payload.input!==undefined;
-   if(steering&&(![-1,0,1].includes(payload.input)||!between(payload.seq,Number.MAX_SAFE_INTEGER)))return invalid();
+   if(steering&&(!Number.isInteger(payload.input)||payload.input< -1||payload.input>7||!between(payload.seq,Number.MAX_SAFE_INTEGER)))return invalid();
    if(payload.round!==undefined&&!between(payload.round,1e6))return invalid();
    settle(r,now);
    if(me.left){if(r.host<0)rooms.delete(code);return expired()}

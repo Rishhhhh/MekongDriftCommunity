@@ -41,3 +41,24 @@ body[data-mode=run] #message{bottom:max(23vh,calc(146px + max(4vh,env(safe-area-
  #loot svg{width:13px;height:13px}
  body[data-mode=run] #message{bottom:max(27vh,calc(79px + max(11px,env(safe-area-inset-bottom))))}
 }
+
+/* Keep steering and power on separate touch targets. */
+#pedals{position:absolute;bottom:calc(max(4vh,env(safe-area-inset-bottom),18px) + 128px);left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;pointer-events:none}
+#pedals[hidden]{display:none}
+#pedals button{pointer-events:auto;touch-action:none;border-radius:18px;width:92px;min-height:48px;padding:5px;border:1px solid #fff5;font-size:15px;font-weight:800;color:white;background:#053d3af0}
+#pedals #brake{background:#832c27ee;border-color:#ff9882}
+#pedals #brake[aria-pressed=true]{background:#df4732;box-shadow:0 0 0 3px #ffcf9f66}
+#pedals #gas.resume{background:#ffbf47;color:#03272a}
+#pedals button:active{transform:scale(.95)}
+#racing:has(#pedals:not([hidden])) :is(#trade,#wave){bottom:calc(max(4vh,env(safe-area-inset-bottom),18px) + 196px)}
+@media(max-width:750px){
+ #pedals{bottom:calc(max(3.5vh,env(safe-area-inset-bottom),14px) + 114px)}
+ #pedals button{width:22vw;font-size:14px}
+ #racing:has(#pedals:not([hidden])) :is(#trade,#wave){bottom:calc(max(3.5vh,env(safe-area-inset-bottom),14px) + 180px)}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #pedals{bottom:calc(max(11px,env(safe-area-inset-bottom)) + 90px)}
+ #pedals button{width:78px;min-height:44px}
+ #racing:has(#pedals:not([hidden])) :is(#trade,#wave){bottom:14px;left:calc(var(--pad) + 96px);right:auto;font-size:11px;padding:4px}
+ #racing:has(#pedals:not([hidden])) #trade{right:calc(var(--pad) + 96px);left:auto}
+}

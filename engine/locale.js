@@ -35,7 +35,7 @@ const words=new Map(Object.entries({
  'Online · clock running':'Online · Vẫn tính giờ','Leave the race?':'Rời cuộc đua?',
  'Your boat will coast while the race continues. Returning to the dock gives up your seat.':'Cuộc đua tiếp tục và thuyền sẽ trôi. Về bến là bỏ cuộc.',
  'Keep racing':'Đua tiếp','Paused':'Tạm dừng',
- 'Steer with A / D, ← / → or hold either side. The throttle is automatic. Fill the drift bar, slide through flags, then straighten up. Chain three gates for a boost. Hits cost points and damage the hull.':'Giữ bên trái hoặc phải, dùng A/D hoặc ←/→ để lái. Thuyền tự tăng ga. Drift cho đầy thanh, lướt qua cờ rồi trả lái. Qua 3 cổng liền để tăng tốc. Va chạm mất điểm và hỏng thuyền.',
+ 'Steer with A / D, ← / → or hold either side. Brake to stop, Go to resume. Slow and Fast change speed. Fill the drift bar, slide through flags, then straighten up. Chain three gates for a boost. Hits cost points and damage the hull.':'Giữ bên trái hoặc phải, dùng A/D hoặc ←/→ để lái. Nhấn Phanh để dừng, Đi để chạy tiếp. Chọn Chậm hoặc Nhanh để đổi tốc độ. Drift cho đầy thanh, lướt qua cờ rồi trả lái. Qua 3 cổng liền để tăng tốc. Va chạm mất điểm và hỏng thuyền.',
  'Resume':'Tiếp tục','New river':'Đổi sông','Start Pilot 2':'Tay lái 2 · Đua','Dead heat':'Hòa!',
  'You win!':'Bạn thắng!','Ghost wins':'Bóng đua thắng','Race again':'Đua lại',
  'Pilot 1 wins!':'Tay lái 1 thắng!','Pilot 2 wins!':'Tay lái 2 thắng!',

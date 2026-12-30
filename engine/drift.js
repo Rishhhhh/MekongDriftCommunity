@@ -30,6 +30,7 @@ import {helm} from './controls.js';
 import {client} from './race-net.js';
 import {collect,earned,goals,nextMission,rank} from './journey.js';
 import {nextGate,levelGoal,courses,makeCourse,hulls,engines,step,pilot,simulate,vessel} from './course.js';
+import {pedals} from './pedals.js';
 import {challenge,invite,logTurn} from './ghost.js';
 import {river} from './river.js';
 
@@ -197,7 +198,7 @@ function mount(){
  reset();
 }
 function reset(){
- player=pilot(course,build());tick=0;acc=0;clearInputs();copy.visible=false;
+ player=pilot(course,build());tick=0;acc=0;clearInputs();power.reset();copy.visible=false;
  write('#notice','');write('#viewName','');write('#standings','');
 }
 const ladderCache=new Map(),pendingBoards=new Map();
@@ -359,6 +360,9 @@ const ride=suspension();
 const sound=motorSound(),camRig=rig(cam,reduced),effects=createEffects(scene);
 const steering=helm(canvas,()=>mode,dx=>orbit+=dx,sound.wake,()=>{if(phase==='online')net.kick()});
 const clearInputs=steering.clear;
+const canDrive=()=>!$('#pedals').hidden;
+const power=pedals(canDrive,()=>{if(phase==='online'&&canDrive())net.kick()},language);
+function drive(){return power.encode(steering.input())}
 $('#sound').onclick=()=>$('#sound').setAttribute('aria-pressed',sound.toggle());
 let shot=shots[save.camera]?save.camera:0,shotTimer;
 $('#camera').onclick=()=>{
@@ -376,6 +380,7 @@ function setMode(s){
  mode=s;document.body.dataset.mode=mode;
  const racing=s==='run'||s==='count';
  for(const id of ['#hud','#racing','#pause'])show(id,racing);
+ show('#pedals',racing&&!film&&phase!=='film'&&phase!=='lesson'&&!course.legacy);
  show('#camera',racing);show('#lobby',s==='lobby');
  show('#tripTools',course.tour&&s==='pause');
  show('#end',s==='pause'&&course.id==='endless');
@@ -531,7 +536,7 @@ function pause(){
      course.slalom?t('Finish first and clear 60% in time. Win every stage in a country for its trophy.','Về nhất và qua 60% cổng đúng giờ. Thắng mọi chặng trong một nước để nhận cúp.') : t('Reach a new stop for 20 credits. Tap the speed to change pace.','Đến điểm mới để nhận 20 xu. Chạm vào tốc độ để điều chỉnh.')+'\n'+atlas.count(course.river)+' / '+course.stops.length+t(' places',' địa điểm'),'Resume');return
  }
  if(phase==='online'){dialog('pause','Online · clock running','Leave the race?','Your boat will coast while the race continues. Returning to the dock gives up your seat.','Keep racing');return}
- dialog('pause',course.name,'Paused','Steer with A / D, ← / → or hold either side. The throttle is automatic. Fill the drift bar, slide through flags, then straighten up. Chain three gates for a boost. Hits cost points and damage the hull.','Resume');
+ dialog('pause',course.name,'Paused','Steer with A / D, ← / → or hold either side. Brake to stop, Go to resume. Slow and Fast change speed. Fill the drift bar, slide through flags, then straighten up. Chain three gates for a boost. Hits cost points and damage the hull.','Resume');
  if(!course.legacy&&!course.v2&&!course.v3)$('#info').append(t(' Gold coins earn 25 points and 1 credit. Blue arrows give a boost.',' Mỗi đồng vàng được 25 điểm và 1 xu. Mũi tên xanh giúp tăng tốc.'));
 }
 const quantity=(n,unit)=>n+' '+unit+(n===1?'':'s');
@@ -681,7 +686,7 @@ function hud(){
    const job=course.job;
    const m=course.rescue;
    if(m&&!job.complete)write('#guide',m.missed?L('missed'):m.picked?L('aboard')+' → '+job.name:L('pickup')+' · '+Math.ceil(max(0,m.d-p.d))+' m '+(m.x-p.x>4?'▶':m.x-p.x< -4?'◀':''));
-   else write('#guide',p.arrival&&p.time<3?p.arrival:job&&!job.complete?job.task+' → '+job.name+(course.festival?t(' · No hits',' · Không va chạm'):''):p.time<5?t('Pause to turn back or change speed','Tạm dừng để quay lại hoặc đổi tốc độ'):t('Next · ','Sắp đến · ')+next.name+'  /  '+Math.ceil(max(0,next.d-p.d))+' m');
+   else write('#guide',p.arrival&&p.time<3?p.arrival:job&&!job.complete?job.task+' → '+job.name+(course.festival?t(' · No hits',' · Không va chạm'):''):p.time<5?t('Tap Brake to stop · Go to resume','Nhấn Phanh để dừng · Đi để chạy tiếp'):t('Next · ','Sắp đến · ')+next.name+'  /  '+Math.ceil(max(0,next.d-p.d))+' m');
    if(course.slalom){
      const race=course.slalom;
      write('#guide',p.arrival&&p.time<3?p.arrival:t('Stage ','Chặng ')+race.level+' · '+race.clears+'/'+Math.ceil(race.gates.length*.6)+' ⚑ · '+Math.max(0,Math.ceil(race.par-p.time))+'s');
@@ -712,7 +717,7 @@ function hud(){
  const err=g?g.x-p.x-.77*(course.center(g.d)-course.center(p.d))
     -p.vel/hulls[p.build.hull].grip-.125*p.steer*hulls[p.build.hull].turn
     -p.current*min(.48,(g.d-p.d)/max(p.v,12)):0;
- write('#guide',p.done?'Waiting for other pilots':mode==='count'||p.time<2?(matchMedia('(pointer:coarse)').matches?t('Auto throttle · Hold left or right','Tự tăng tốc · Giữ bên trái hoặc phải'):t('Auto throttle · Steer with A / D or ← / →','Tự tăng tốc · Lái bằng A / D hoặc ← / →')):p.wreck?'Relaunching…':(err<-2?'◀  Left':err>2?'Right  ▶':'◆  On line')+(phase==='second'?'   /   Beat '+first.points:''));
+ write('#guide',p.done?'Waiting for other pilots':mode==='count'||p.time<2?(matchMedia('(pointer:coarse)').matches?t('Auto throttle · Hold left or right','Tự tăng tốc · Giữ bên trái hoặc phải'):t('A / D steer · Space brake · W go · X slow','A / D lái · Space phanh · W đi · X chậm')):p.wreck?'Relaunching…':(err<-2?'◀  Left':err>2?'Right  ▶':'◆  On line')+(phase==='second'?'   /   Beat '+first.points:''));
  const goal=free?levelGoal(p.level):null;
  const objective=free?p.marks+'/'+goal.gates+' gates'+(goal.drifts?'  ·  '+p.slides+'/'+goal.drifts+' drifts':'')+'   +'+goal.bonus:
    !online&&phase==='solo'&&earned(save,course)!==7?'★  '+nextMission(save,course,p):'';
@@ -908,7 +913,7 @@ function draw(dt){
 // Shared-clock race. The local simulation hides input latency. Only the server
 // can advance a score, declare a finish or accept a rematch.
 let room=null,startClock=0,sampled=0,rtt=0,adjustX=0,adjustD=0,reward=0,board='';
-const rivals=new Map(),net=client(syncRoom,networkError,()=>mode==='run'||mode==='count'?steering.input():0);
+const rivals=new Map(),net=client(syncRoom,networkError,()=>mode==='run'||mode==='count'?drive():0);
 function leaveRoom(){
  net.leave();room=null;reward=0;board='';adjustX=adjustD=0;
  for(const v of rivals.values()){v.userData.tag.remove();removeBoat(v)}
@@ -1001,7 +1006,7 @@ function syncRoom(r,ping){
  startClock=sampled+(r.startAt-r.now)-rtt*.5;
  if(r.phase==='racing'){
    const next={...me,visited:new Set(me.visited.map(i=>course.traffic[i]))};
-   for(let i=0;i<Math.round(min(160,rtt*.5)/1000/step)&&!next.done;i++)simulate(course,next,steering.input());
+   for(let i=0;i<Math.round(min(160,rtt*.5)/1000/step)&&!next.done;i++)simulate(course,next,drive());
    adjustX=T.MathUtils.clamp(player.x+adjustX-next.x,-1.6,1.6);
    adjustD=T.MathUtils.clamp(player.d+adjustD-next.d,-2,2);
    if(next.wreck||next.hits!==player.hits||next.done)adjustX=adjustD=0;
@@ -1205,7 +1210,7 @@ function frame(now){
    frames=since=0;requestAnimationFrame(frame);return;
  }
  if(film)playFrame(dt);else if(mode==='run'){
-   acc+=dt*(phase==='lesson'&&player.d>=34?.24:1);const input=steering.input();
+   acc+=dt*(phase==='lesson'&&player.d>=34?.24:1);const input=drive();
    while(acc>=step&&!player.done){
      if(phase==='lesson'){
        if(!lessonStep(input)){acc=0;break}
